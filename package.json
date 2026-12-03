@@ -1,0 +1,74 @@
+{
+  "name": "pwb",
+  "version": "0.25.0",
+  "description": "A Docker-free, Supabase-compatible local backend — real Postgres (embedded native or PGlite/WASM), wire-compatible with supabase-js.",
+  "type": "module",
+  "author": "Sanket Sahu",
+  "license": "MIT",
+  "exports": {
+    ".": "./dist/index.js",
+    "./node": "./dist/node/index.js"
+  },
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "pwb": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "assets/logo.svg"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "lint": "tsc -p tsconfig.json --noEmit && tsc -p admin-ui/tsconfig.json --noEmit",
+    "dev": "tsx src/cli.ts start --port 3000 --host 0.0.0.0 --engine wasm",
+    "start": "node dist/cli.js start --port 3000 --host 0.0.0.0 --engine wasm",
+    "db:reset": "tsx src/cli.ts db reset",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "prepublishOnly": "npm run build && npm test",
+    "install:admin": "npm --prefix admin-ui install --include=dev",
+    "build:admin": "npm run install:admin && npm --prefix admin-ui run build",
+    "parity": "tsx parity/harness.ts"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "keywords": [
+    "supabase",
+    "pglite",
+    "postgrest",
+    "pocketbase",
+    "wasm",
+    "postgres"
+  ],
+  "dependencies": {
+    "@electric-sql/pglite": "^0.5.4",
+    "@google/genai": "^3.6.1"
+  },
+  "devDependencies": {
+    "@aws-sdk/client-s3": "^3.1168.0",
+    "@aws-sdk/lib-storage": "^3.1168.0",
+    "@aws-sdk/s3-request-presigner": "^3.1168.0",
+    "@supabase/supabase-js": "^2.110.0",
+    "@types/node": "^26.1.0",
+    "@types/nodemailer": "^7.0.0",
+    "tsx": "^4.23.0",
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.9"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pwb/pwb.git"
+  },
+  "homepage": "https://pwb.dev",
+  "bugs": {
+    "url": "https://github.com/pwb/pwb/issues"
+  },
+  "optionalDependencies": {
+    "esbuild": "^0.28.0",
+    "nodemailer": "^7.0.0",
+    "pg-mem": "npm:@tinbase/pg-mem@^4.0.7"
+  }
+}

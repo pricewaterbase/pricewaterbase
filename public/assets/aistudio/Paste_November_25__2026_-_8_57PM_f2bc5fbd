@@ -1,0 +1,1098 @@
+# ChatGPT — DESIGN.md
+
+> ChatGPT is a minimal, neutral-gray adaptive product UI (near-white #fcfcfc surface, #0d0d0d ink, #3a83f7 blue accent, OpenAI Sans typography, soft small-radius surfaces with low-opacity hairline borders and very subtle shadows) built as a utility-class-driven app shell with a persistent sidebar, composer-centric hero, and full light/dark token mirroring.
+
+**Source URL:** https://chatgpt.com/
+**Theme:** adaptive
+
+---
+
+## 1. Visual Philosophy, Layout Architecture & Surface Hierarchy
+
+**Visual mood.** The site is a quiet, utilitarian chat application rendered almost entirely in achromatic grays with a single blue accent. Light theme base surface is `#fcfcfc` (via `--app-color-background-surface` / `--codex-base-surface`), with pure white `#ffffff` for elevated surfaces, menus and controls (`--app-color-background-elevated-primary`, `--app-color-background-application-menu`, `--app-color-background-control`, `--app-color-background-card`). Ink is near-black `#0d0d0d` (`--app-color-text-foreground`), with secondary `#5d5d5d` and tertiary `#8f8f8f` text tiers. Dark theme inverts to a pure black `#000000` surface, `#ededed` ink, `#303030` secondary surfaces, and `#1b1b1b` / `#212121` elevated surfaces. The accent blue `#3a83f7` is constant across both themes for focus borders and mode-toggle accent; a secondary accent `#2c67c5` is used for text/icon accents. Borders are extremely low opacity hairlines: `#0000001a` (light) / `#ffffff26` (dark) for standard borders, `#0000000d` / `#ffffff0d` light borders, `#00000026` / `#ffffff33` heavy borders, `rgb(0 0 0 / 15%)` / `rgb(255 255 255 / 15%)` outline-button and ads-medium borders. Shadows are minimal and low-alpha (see Section 5); elevation is mostly communicated by opaque background layering, not by shadow.
+
+**DOM landmarks.** All seven landmarks are present across the crawled pages: `header`, `nav`, `main`, `aside`, `section`, `footer`, `form`. The header (class sample: `x9f619 x1n2onr6 xc8icb0 xxy4tj9 x2lp7vo xdxwx94 ...`) is a slim top bar carrying the navigation; the `nav` (e.g. `x1s85apg x11fcb50 xixxii4 xdk1ze1 ...`) holds persistent items: "New chat", "Images", "Plugins", "See plans and pricing", "Help", "Settings". The `main` region (`x158lel9 x78zum5 xdt5ytf xjf5uh2 x41o525 ...`) contains the hero and composer; an `aside` sidebar provides conversation/housekeeping navigation; `section` blocks (`x41o525 xdt5ytf x1iyjqo2 xs83m0k ...`) wrap content areas; the `footer` (`xo2pchb / xtijo5x x1ukdpfc x1n327nk ...`) closes the shell. The composer is a `form`.
+
+**Navigation structure.** Top nav items (homepage): New chat, Images, Plugins, See plans and pricing, Help, Settings. Header CTAs are "Log in", "Sign up for free", and a "Deep research" action; on /plugins, CTAs are "Search", "Deep research", "Settings".
+
+**Hero composition.** The homepage hero is composer-first: headline text "What are you working on? Where should we begin?" centered above a nested, rounded message composer (its primary background is the inverse token `--color-background-composer-primary: #000000` light / `#ffffff` dark — a deliberately inverted "pill" composer with opposite-polarity text `--color-text-composer-primary: #ffffff` / `#000000`). Secondary heading "Get responses tailored to you" appears as a paired entry. /images hero: heading "Images", composer heading "Create an image". /plugins hero: heading "Plugins" with a search input. Section cadence is app-like rather than marketing-like: content flows as a single scroll stack (hero → composer → suggestion/action rows → cookie dialog / "Clear current chat?" dialog) with two overlays ("We use cookies", "Clear current chat?") rendered over the scroll surface with a `--app-color-simple-scrim: #00000080` backdrop.
+
+**Light/dark behavior.** Theming is driven by a `data-theme` attribute: light tokens apply under `:root:not([data-theme]), [data-theme=""], [data-theme="light"]`, dark tokens under `[data-theme="dark"]` — both defined inside `@layer theme`. Dark mode inverts the full grayscale ramp while keeping accent blues (`#3a83f7`, `#2c67c5`) unchanged, switches primary buttons from black-fill/white-text to `#ededed`-fill/`#0d0d0d`-text, disables the selected-mode-toggle shadow (`--shadow-mode-toggle-selected: none` in dark vs `0 1px 6px 0 rgb(0 0 0 / 5%)` in light), and swaps border alpha channels from black-alpha to white-alpha. `meta[name="theme-color"]` is `#ffffff`.
+
+---
+
+## 2. Complete Color Tokens
+
+| Name | Exact Value | Original CSS Variable / Context | Role | Theme Scope | Occurrences |
+|---|---|---|---|---|---|
+| Composer primary background (dark pill) | `#000000` | `--color-background-composer-primary` — `:root:not([data-theme]), [data-theme=""], [data-theme="light"]` | Composer surface | Light | 1 (plus 24 raw-context hits, see `#000000` below) |
+| Composer primary text | `#ffffff` | `--color-text-composer-primary` — light scope | Composer text | Light | 1 |
+| User message background | `rgb(233 233 233 / 50%)` | `--color-background-user-message` — light scope | User bubble fill | Light | 1 |
+| User message text | `#0d0d0d` | `--color-text-user-message` — light scope | User bubble text | Light | 1 |
+| Text selection background | `#539af859` | `--color-background-text-selection` — light scope | Selection highlight | Light | 1 |
+| Attribution highlight background | `#fcefbe` | `--color-background-attribution-highlight` — light scope | Citation highlight | Light | 1 |
+| Codex accent | `#3a83f7` | `--codex-base-accent` — light scope | Accent (focus/mode accent) | Light | 1 (10 raw hits) |
+| Codex contrast | `45` | `--codex-base-contrast` — light scope | Contrast constant | Light | 1 |
+| Codex ink | `#0d0d0d` | `--codex-base-ink` — light scope | Base ink | Light | 1 |
+| Codex surface | `#fcfcfc` | `--codex-base-surface` — light scope | Base surface | Light | 1 (10 raw hits) |
+| Accent background | `#e8f3fe` | `--app-color-background-accent`, `--app-color-background-accent-active`, `--app-color-background-accent-hover` — light scope | Accent surface (hover/active identical) | Light | 3 |
+| Application menu background | `#ffffff` | `--app-color-background-application-menu` — light scope | Menu surface | Light | 1 |
+| Button primary background | `#0d0d0d` | `--app-color-background-button-primary` and `--app-color-background-button-primary-inactive` — light scope | Primary button fill | Light | 2 |
+| Button primary active | `#000000e5` | `--app-color-background-button-primary-active` — light scope | Primary pressed fill | Light | 1 |
+| Button primary hover | `#000000cc` | `--app-color-background-button-primary-hover` — light scope | Primary hover fill | Light | 1 |
+| Button primary text | `#ffffff` | `--app-color-text-button-primary` — light scope | Primary button label | Light | 1 |
+| Button secondary background | `#f3f3f3` | `--app-color-background-button-secondary` — light scope | Secondary button fill | Light | 1 (16 raw hits for `#f3f3f3`) |
+| Button secondary active | `#0000001a` | `--app-color-background-button-secondary-active` — light scope | Secondary pressed fill | Light | 1 (14 raw hits) |
+| Button secondary hover | `#0000000d` | `--app-color-background-button-secondary-hover` — light scope | Secondary hover fill | Light | 1 (23 raw hits) |
+| Button secondary inactive | `transparent` | `--app-color-background-button-secondary-inactive` — light scope | Inactive fill | Light | 1 |
+| Button secondary text | `#0d0d0d` | `--app-color-text-button-secondary` — light scope | Secondary label | Light | 1 |
+| Button tertiary background | `transparent` | `--app-color-background-button-tertiary` — light scope | Tertiary fill | Light | 1 |
+| Button tertiary active | `#0000001a` | `--app-color-background-button-tertiary-active` — light scope | Tertiary pressed | Light | 1 |
+| Button tertiary hover | `#0000000d` | `--app-color-background-button-tertiary-hover` — light scope | Tertiary hover | Light | 1 |
+| Button tertiary text | `#8f8f8f` | `--app-color-text-button-tertiary` — light scope | Tertiary label | Light | 1 (16 raw hits for `#8f8f8f`) |
+| Callout surface | `#f3f3f3` | `--color-background-callout-surface` — light scope | Callout/panel fill | Light | 1 |
+| Control background | `#ffffff` | `--app-color-background-control` — light scope | Control fill | Light | 1 |
+| Opaque control background | `#ffffff` | `--color-background-control-opaque` — light scope | Opaque control fill | Light | 1 |
+| Composer action bar | `#f3f3f3` | `--color-background-composer-action-bar` — light scope | Composer toolbar fill | Light | 1 |
+| Editor opaque background | `#f9f9f9` | `--app-color-background-editor-opaque` — light scope | Editor surface | Light | 1 |
+| Elevated primary | `#ffffff` | `--app-color-background-elevated-primary`, `--app-color-background-elevated-primary-opaque` — light scope | Elevated surface | Light | 2 |
+| Elevated secondary | `#f3f3f3` | `--app-color-background-elevated-secondary`, `--app-color-background-elevated-secondary-opaque` — light scope | Elevated secondary surface | Light | 2 |
+| Elevated tertiary opaque | `#f3f3f3` | `--app-color-background-elevated-tertiary-opaque` — light scope | Elevated tertiary surface | Light | 1 |
+| Mode toggle track | `rgb(13 13 13 / 3%)` | `--color-background-mode-toggle-track` — light scope | Toggle track fill | Light | 1 |
+| Mode toggle selected | `#ffffff` | `--color-background-mode-toggle-selected` — light scope | Toggle selected thumb | Light | 1 |
+| Mode toggle selected border | `#0000001a` | `--color-border-mode-toggle-selected` — light scope | Toggle thumb border | Light | 1 |
+| Panel background | `#fcfcfc` | `--color-background-panel` — light scope | Panel fill | Light | 1 |
+| App surface | `#fcfcfc` | `--app-color-background-surface` — light scope | App base fill | Light | 1 |
+| App surface under | `#fcfcfc` | `--app-color-background-surface-under` — light scope | Scroll-under fill | Light | 1 |
+| Standard border | `#0000001a` | `--app-color-border` — light scope | Hairline border | Light | 1 |
+| Menu separator | `#0000001a` | `--app-color-border-application-menu-separator` — light scope | Menu divider | Light | 1 |
+| Focus border | `#3a83f7` | `--app-color-border-focus` — light scope | Focus ring | Light | 1 |
+| Heavy border | `#00000026` | `--app-color-border-heavy` — light scope | Emphasized border | Light | 1 |
+| Light border | `#0000000d` | `--app-color-border-light` — light scope | Faint border | Light | 1 |
+| Diff added | `#00a240` | `--app-color-decoration-added` — light scope | Added-diff decoration | Light | 1 (12 raw hits) |
+| Diff deleted | `#ba2623` | `--app-color-decoration-deleted` — light scope | Deleted-diff decoration | Light | 1 (16 raw hits) |
+| Editor added highlight | `rgba(0, 162, 64, 0.15)` | `--app-color-editor-added` — light scope | Added-text highlight | Light | 1 |
+| Editor deleted highlight | `rgba(186, 38, 35, 0.15)` | `--app-color-editor-deleted` — light scope | Deleted-text highlight | Light | 1 |
+| Icon accent | `#2c67c5` | `--app-color-icon-accent` — light scope (identical in dark) | Accent icon color | Adaptive | 2 |
+| Icon primary | `#0d0d0d` | `--app-color-icon-primary` — light scope | Primary icon | Light | 1 |
+| Icon secondary | `#5d5d5d` | `--app-color-icon-secondary` — light scope | Secondary icon | Light | 1 (29 raw hits) |
+| Icon tertiary | `#8f8f8f` | `--app-color-icon-tertiary` — light scope | Tertiary icon | Light | 1 |
+| Simple scrim | `#00000080` | `--app-color-simple-scrim` — light scope (identical in dark) | Overlay backdrop | Adaptive | 2 (11 raw hits) |
+| Text accent | `#2c67c5` | `--app-color-text-accent` — light scope (identical in dark) | Accent text | Adaptive | 2 |
+| Text on accent | `rgb(0, 0, 0)` | `--app-color-text-on-accent` — light scope (identical in dark) | Text over accent fills | Adaptive | 2 |
+| Application menu foreground | `#0d0d0d` | `--app-color-foreground-application-menu` — light scope | Menu text | Light | 1 |
+| Foreground | `#0d0d0d` | `--app-color-text-foreground` — light scope | Primary text | Light | 1 (58 raw hits for `#0d0d0d`) |
+| Foreground secondary | `#5d5d5d` | `--app-color-text-foreground-secondary`, `--app-color-text-secondary`, `--color-text-mode-toggle-inactive` — light scope | Secondary text | Light | 3 |
+| Foreground tertiary | `#8f8f8f` | `--app-color-text-foreground-tertiary` — light scope | Tertiary text | Light | 1 |
+| Mode toggle primary text | `#0d0d0d` | `--color-text-mode-toggle-primary` — light scope | Toggle primary label | Light | 1 |
+| Mode toggle accent text | `#3a83f7` | `--color-text-mode-toggle-accent` — light scope | Toggle accent label | Light | 1 |
+| Mode toggle selected shadow | `0 1px 6px 0 rgb(0 0 0 / 5%)` | `--shadow-mode-toggle-selected` — light scope | Elevation (see §5) | Light | 1 |
+| Sidebar upgrade background | `color-mix(in srgb, var(--blue-400) 9%, var(--white))` | `--sidebar-upgrade-rest-background` — light scope | Upgrade card fill | Light | 1 |
+| Sidebar upgrade ink | `var(--color-text-chat-accent-blue)` | `--sidebar-upgrade-glass-ink` — light scope (identical in dark) | Upgrade card text | Adaptive | 2 |
+| Text primary solid | `#ffffff` | `--app-color-text-primary-solid` — light scope | Text over solid dark fills | Light | 1 |
+| Card background | `#ffffff` | `--app-color-background-card` — light scope | Card fill | Light | 1 |
+| Ads secondary background | `#e8e8e8` | `--app-color-ads-background-secondary` — light scope | Ad surface | Light | 1 |
+| Ads secondary press | `rgb(0 0 0 / 5%)` | `--app-color-ads-background-secondary-press` — light scope | Ad pressed fill | Light | 1 |
+| Ads border medium | `rgb(0 0 0 / 15%)` | `--app-color-ads-border-medium` — light scope | Ad border | Light | 1 |
+| Ads text primary | `#0d0d0d` | `--app-color-ads-text-primary` — light scope | Ad text | Light | 1 |
+| Composer reference text | `#3a83f7` | `--color-text-composer-reference` — light scope | Composer chip accent | Light | 1 |
+| Composer file reference | `color-mix(in srgb, var(--link-primary-text-color) 80%, var(--color-text) 20%)` | `--color-text-composer-file-reference` — light scope | File chip text | Light | 1 |
+| Security recommendation background | `#f6f6f6` | `--color-background-security-recommendation` — light scope (same hex in dark scope) | Info surface | Adaptive scope definitions | 2 |
+| Outline button border | `rgb(0 0 0 / 15%)` | `--color-border-button-outline` — light scope | Outline button border | Light | 1 |
+| Outline button hover fill | `#f9f9f9` | `--color-background-button-outline-hover` — light scope | Outline hover fill | Light | 1 |
+| Outline button text | `#0d0d0d` | `--color-text-button-outline` — light scope | Outline label | Light | 1 |
+| Image generation accent | `var(--color-accent)` | `--color-image-generation-accent` — light scope (same in dark) | Image-gen accent | Adaptive | 2 |
+| Image generation text | `var(--color-text-accent)` | `--color-image-generation-text` — same | Image-gen accent text | Adaptive | 2 |
+| Image generation foreground | `var(--color-text-on-accent)` | `--color-image-generation-foreground` — same | Text over image-gen accent | Adaptive | 2 |
+| Chromatic channels | `clamp(0, l + clamp(-0.015, 0.00251018 + clamp(0, (l - 0.97015077) / -0.81108437, 1) * -0.00251018, 0.015), 1) calc(a * 1.00209181) calc(b * 1.00209181)` | `--content-chromatic-channels` — light scope | OKLCH content filter | Light | 1 |
+| Neutral channels | `clamp(0, l + clamp(-0.015, 0.00251018 + clamp(0, (l - 0.97015077) / -0.81108437, 1) * -0.00251018, 0.015), 1) calc(a * 1.00209181 + (0.00000000 + clamp(0, (l - 0.97015077) / -0.81108437, 1) * -0.00000000) * min(1, 0.01 / max(hypot(...), 0.00000001))) calc(b * 1.00209181 + (...same...))` (full string as extracted) | `--content-neutral-channels` — light scope | OKLCH neutral filter | Light | 1 |
+| Chart sequential 1–4 (light) | `var(--blue-75)` / `var(--blue-200)` / `var(--blue-400)` / `var(--blue-600)` | `--color-chart-sequential-1` … `-4` — light scope | Chart ramp | Light | 4 |
+| User message luminance (light) | `0.8879231178819662` | `--user-message-background-luminance` — light scope | Contrast calc | Light | 1 |
+| Upgrade promotion foreground | `var(--codex-theme-accent-color)` | `--upgrade-promotion-foreground` — light scope | Promotion accent text | Light | 1 |
+| Composer primary background (dark) | `#ffffff` | `--color-background-composer-primary` — `[data-theme="dark"]` | Composer surface | Dark | 1 |
+| Composer primary text (dark) | `#000000` | `--color-text-composer-primary` — dark scope | Composer text | Dark | 1 (24 raw hits) |
+| User message background (dark) | `rgb(50 50 50 / 85%)` | `--color-background-user-message` — dark scope | User bubble fill | Dark | 1 |
+| User message text (dark) | `#ffffff` | `--color-text-user-message` — dark scope | User bubble text | Dark | 1 |
+| Selection background (dark) | `#63a8f866` | `--color-background-text-selection` — dark scope | Selection highlight | Dark | 1 |
+| Attribution highlight (dark) | `#734615` | `--color-background-attribution-highlight` — dark scope | Citation highlight | Dark | 1 |
+| Codex accent (dark) | `#3a83f7` | `--codex-base-accent` — dark scope | Accent | Dark | 1 |
+| Codex contrast (dark) | `60` | `--codex-base-contrast` — dark scope | Contrast constant | Dark | 1 |
+| Codex ink (dark) | `#ededed` | `--codex-base-ink` — dark scope | Base ink | Dark | 1 |
+| Codex surface (dark) | `#000000` | `--codex-base-surface` — dark scope | Base surface | Dark | 1 |
+| Accent background (dark) | `#133463` | `--app-color-background-accent`, `-active`, `-hover` — dark scope | Accent surface | Dark | 3 |
+| Menu background (dark) | `#1b1b1b` | `--app-color-background-application-menu` — dark scope | Menu surface | Dark | 1 |
+| Button primary (dark) | `#ededed` | `--app-color-background-button-primary`, `-inactive` — dark scope | Primary fill | Dark | 2 |
+| Button primary active (dark) | `#ffffffe5` | `--app-color-background-button-primary-active` — dark scope | Pressed fill | Dark | 1 |
+| Button primary hover (dark) | `#ffffffcc` | `--app-color-background-button-primary-hover` — dark scope | Hover fill | Dark | 1 |
+| Button primary text (dark) | `#0d0d0d` | `--app-color-text-button-primary` — dark scope | Primary label | Dark | 1 |
+| Button secondary (dark) | `#303030` | `--app-color-background-button-secondary` — dark scope | Secondary fill | Dark | 1 (19 raw hits for `#303030`) |
+| Button secondary active (dark) | `#ffffff0d` | `--app-color-background-button-secondary-active` — dark scope | Pressed fill | Dark | 1 |
+| Button secondary hover (dark) | `#ffffff1a` | `--app-color-background-button-secondary-hover` — dark scope | Hover fill | Dark | 1 (19 raw hits for `#ffffff1a`) |
+| Button secondary text (dark) | `#ededed` | `--app-color-text-button-secondary` — dark scope | Secondary label | Dark | 1 |
+| Button tertiary (dark) | `transparent` / `#ffffff0d` / `#ffffff1a` | `--app-color-background-button-tertiary`, `-active`, `-hover` — dark scope | Tertiary fills | Dark | 3 |
+| Button tertiary text (dark) | `#afafaf` | `--app-color-text-button-tertiary` — dark scope | Tertiary label | Dark | 1 (22 raw hits for `#afafaf`) |
+| Callout (dark) | `#414141` | `--color-background-callout-surface` — dark scope | Callout fill | Dark | 1 (10 raw hits) |
+| Control (dark) | `#303030` | `--app-color-background-control`, `--color-background-control-opaque`, `--color-background-composer-action-bar` — dark scope | Control/composer bar fill | Dark | 3 |
+| Editor opaque (dark) | `#212121` | `--app-color-background-editor-opaque` — dark scope | Editor surface | Dark | 1 (15 raw hits for `#212121`) |
+| Elevated primary (dark) | `#1b1b1b` | `--app-color-background-elevated-primary`, `-opaque`, `--color-background-mode-toggle-selected` — dark scope | Elevated/toggle-thumb fill | Dark | 3 |
+| Elevated secondary (dark) | `#303030` | `--app-color-background-elevated-secondary`, `-opaque` — dark scope | Elevated secondary | Dark | 2 |
+| Elevated tertiary opaque (dark) | `#212121` | `--app-color-background-elevated-tertiary-opaque` — dark scope | Elevated tertiary | Dark | 1 |
+| Mode toggle track (dark) | `#131313` | `--color-background-mode-toggle-track` — dark scope | Toggle track | Dark | 1 |
+| Panel/surface (dark) | `#000000` | `--color-background-panel`, `--app-color-background-surface`, `-under` — dark scope | Base surfaces | Dark | 3 |
+| Border (dark) | `#ffffff26` | `--app-color-border`, `--app-color-border-application-menu-separator`, `--color-border-mode-toggle-selected` = `transparent` — dark scope | Hairlines | Dark | 2 (+1 transparent) |
+| Focus border (dark) | `#3a83f7` | `--app-color-border-focus` — dark scope | Focus ring | Dark | 1 |
+| Heavy border (dark) | `#ffffff33` | `--app-color-border-heavy` — dark scope | Emphasized border | Dark | 1 |
+| Light border (dark) | `#ffffff0d` | `--app-color-border-light` — dark scope | Faint border | Dark | 1 (10 raw hits) |
+| Diff added (dark) | `#40c977` / `rgba(64, 201, 119, 0.23)` | `--app-color-decoration-added`, `--app-color-editor-added` — dark scope | Diff colors | Dark | 2 |
+| Diff deleted (dark) | `#fa423e` / `rgba(250, 66, 62, 0.23)` | `--app-color-decoration-deleted`, `--app-color-editor-deleted` — dark scope | Diff colors | Dark | 2 |
+| Icon primary/secondary/tertiary (dark) | `#ededed` / `#cdcdcd` / `#afafaf` | `--app-color-icon-primary`, `--app-color-icon-secondary`, `--app-color-icon-tertiary` — dark scope | Icon tiers | Dark | 3 (`#cdcdcd` 19 raw hits) |
+| Menu foreground (dark) | `#ededed` | `--app-color-foreground-application-menu`, `--app-color-text-foreground`, `--app-color-text-primary-solid` = `#0d0d0d` — dark scope | Text | Dark | 2 (+1) |
+| Foreground secondary (dark) | `#cdcdcd` | `--app-color-text-foreground-secondary`, `--app-color-text-secondary`, `--color-text-mode-toggle-inactive` — dark scope | Secondary text | Dark | 3 |
+| Foreground tertiary (dark) | `#afafaf` | `--app-color-text-foreground-tertiary` — dark scope | Tertiary text | Dark | 1 |
+| Mode toggle primary text (dark) | `#ffffff` | `--color-text-mode-toggle-primary` — dark scope | Toggle primary label | Dark | 1 |
+| Mode toggle accent text (dark) | `#63a8f8` | `--color-text-mode-toggle-accent` — dark scope | Toggle accent label | Dark | 1 |
+| Toggle shadow (dark) | `none` | `--shadow-mode-toggle-selected` — dark scope | Elevation | Dark | 1 |
+| Sidebar upgrade (dark) | `var(--codex-theme-accent-background-subtle)` | `--sidebar-upgrade-rest-background` — dark scope | Upgrade fill | Dark | 1 |
+| Upgrade promotion foreground (dark) | `var(--codex-theme-accent-text)` | `--upgrade-promotion-foreground` — dark scope | Promotion text | Dark | 1 |
+| Card (dark) | `#212121` | `--app-color-background-card` — dark scope | Card fill | Dark | 1 |
+| Ads secondary (dark) | `#303030` | `--app-color-ads-background-secondary` — dark scope | Ad surface | Dark | 1 |
+| Ads press (dark) | `rgb(255 255 255 / 5%)` | `--app-color-ads-background-secondary-press` — dark scope | Ad pressed | Dark | 1 |
+| Ads border (dark) | `rgb(255 255 255 / 15%)` | `--app-color-ads-border-medium` — dark scope | Ad border | Dark | 1 |
+| Ads text (dark) | `#ffffff` | `--app-color-ads-text-primary` — dark scope | Ad text | Dark | 1 |
+| Composer reference (dark) | `#63a8f8` | `--color-text-composer-reference` — dark scope | Chip accent | Dark | 1 |
+| File reference (dark) | `color-mix(in srgb, var(--link-primary-text-color) 75%, var(--color-text) 25%)` | `--color-text-composer-file-reference` — dark scope | File chip text | Dark | 1 |
+| Outline border (dark) | `rgb(255 255 255 / 15%)` | `--color-border-button-outline` — dark scope | Outline border | Dark | 1 |
+| Outline hover (dark) | `#2f2f2f` | `--color-background-button-outline-hover` — dark scope | Outline hover | Dark | 1 |
+| Outline text (dark) | `#ffffff` | `--color-text-button-outline` — dark scope | Outline label | Dark | 1 |
+| Chromatic channels (dark) | `clamp(0, l + clamp(-0.015, -0.01965095 + clamp(0, (l - 0.16375795) / 0.82731095, 1) * 0.01425532, 0.015), 1) calc(a * 1.01187943) calc(b * 1.01187943)` | `--content-chromatic-channels` — dark scope | OKLCH content filter | Dark | 1 |
+| Neutral channels (dark) | `clamp(0, l + clamp(-0.015, -0.01965095 + clamp(0, (l - 0.16375795) / 0.82731095, 1) * 0.01425532, 0.015), 1) calc(a * 1.01187943 + (...long clamp/hypot expression...)) calc(b * 1.01187943 + (...same...))` (full string as extracted) | `--content-neutral-channels` — dark scope | OKLCH neutral filter | Dark | 1 |
+| Chart sequential 1–4 (dark) | `var(--blue-800)` / `var(--blue-600)` / `var(--blue-400)` / `var(--blue-200)` | `--color-chart-sequential-1` … `-4` — dark scope | Chart ramp (reversed) | Dark | 4 |
+| User message luminance (dark) | `0.024157632448504756` | `--user-message-background-luminance` — dark scope | Contrast calc | Dark | 1 |
+
+**Additional raw `extractedColors` (non-custom-property contexts, utility classes):**
+
+| Name | Exact Value | Original CSS Variable / Context | Role | Theme Scope | Occurrences |
+|---|---|---|---|---|---|
+| White | `#ffffff` | `meta[name="theme-color"]`, `:root:not([data-theme])...`, `:root,.x18zno8v`, `:root,.xpnmb0l`, `:root,.x10zlzw6`, `:root,.xsajpkq` | Surface/text | Light | 149 |
+| Near-black ink | `#0d0d0d` | `--color-text-user-message` etc., incl. `.xxpg8uy.xxpg8uy:root`, `.xrf8t27`, `.x1dt2z8e`, `.x14xecuh` | Text | Light | 58 |
+| Button active blue | `#0169cc` | `--d-button-active` — `.xp2w947`, `.x5jao6z`, `.x19npaxf`, `.x14u3c00`, `.x17ts0qf`, `.xjpnmet` | Accent | Light | 41 |
+| Neutral OKLCH ink | `oklch(15.9066% 0 none)` | `--xs9ject` — `:root,.x18zno8v`, `.xxpg8uy`, `.xrf8t27`, `.x13qp82k`, `.x1dt2z8e`, `.x2nivo4` | Neutral ink | Light | 39 |
+| Caret blue | `#0285ff` | `--caret-color` — `.xe4ovre`, `.x1cg921n`, `.x1ky36lh`, `.x13x2eam`, `.x100p4ur`, `.xph1bfi` | Accent | Light | 38 |
+| Mid gray | `#5d5d5d` | `--app-color-icon-secondary` — `:root,.x18zno8v`, `:root,.xsajpkq`, `.x192k4zw`, `.xzeb73h`, `.xvotbz4` | Text | Light | 29 |
+| Pure black | `#000000` | `--color-background-composer-primary` — `:root,.x18zno8v`, `.x2nivo4`, `.x42czut`, `.xxpg8uy`, `.xdzwo6c` | Composer fill | Light | 24 |
+| Hover alpha | `#0000000d` | `--app-color-background-button-secondary-hover` — `:root,.x18zno8v`, `:root,.xvji3hk`, `:root,.xsww7rs`, `:root,.x1kue91f`, `:root,.xsajpkq` | Hover fill | Light | 23 |
+| Light gray ink (dark) | `#afafaf` | `--xxqqunj` — `:root,.x18zno8v`, `.x1lsb0n8`, `.xfksuci`, `.x1i3aqjd`, `.x1qxzp7m`, `.xvrjbsm` | Text (dark tiers) | Both scopes present | 22 |
+| Dark secondary surface | `#303030` | `--xr3sjk8` — `:root,.x18zno8v`, `:root,.xsww7rs`, `.x192k4zw`, `.x1og9nho`, `.x1qxzp7m`, `.xvrjbsm` | Surface (dark) | Dark-tier | 19 |
+| White overlay 1a | `#ffffff1a` | `--xji8h49` — `:root,.x18zno8v`, `:root,.xvji3hk`, `:root,.xsww7rs`, `:root,.xsajpkq`, `.x11nwadq`, `.xo7yjai` | Hover fill (dark) | Dark-tier | 19 |
+| Light gray (dark) | `#cdcdcd` | `--x1helnwt` — `:root,.x18zno8v`, `:root,.xsww7rs`, `:root,.xsajpkq`, `.xgbb27g`, `.x1qxzp7m`, `.xsr6qfp` | Text (dark) | Dark-tier | 19 |
+| Secondary button gray | `#f3f3f3` | `--app-color-background-button-secondary` — `:root:not([data-theme])...`, `:root,.x18zno8v`, `:root,.xvji3hk`, `:root,.x10zlzw6`, `.x1t7ydwd`, `.x1ktjzyy` | Surface | Light | 16 |
+| Diff red | `#ba2623` | `--app-color-decoration-deleted` — `:root,.x18zno8v`, `:root,.xsajpkq`, `.x70v5x`, `.x5k39je`, `.x14gwqgr` | Accent | Light | 16 |
+| Tertiary gray | `#8f8f8f` | `--app-color-icon-tertiary` — `:root,.x18zno8v`, `.xvotbz4`, `.x1bmnpgu`, `.xzbgmmm`, `.xgal4ym` | Text | Light | 16 |
+| Editor dark surface | `#212121` | `--x1lz9yvi` — `:root,.x18zno8v`, `:root,.xsww7rs`, `:root,.xpnmb0l`, `:root,.x10zlzw6`, `:root,.xsajpkq`, `.xgbb27g` | Surface (dark) | Dark-tier | 15 |
+| Button text gray | `#dcdcdc` | `--d-button-active` — `.xwxesvc`, `.x1jkhx2w`, `.x1bjp2ct`, `.xpjcxe4`, `.x1e0wjw8`, `.xynzkq` | Text | Utility | 15 |
+| Active alpha | `#0000001a` | `--app-color-background-button-secondary-active` — `:root,.x18zno8v`, `:root,.xvji3hk`, `:root,.xrdlfjs`, `.x11nwadq`, `.x1rstohm` | Border/active | Light | 14 |
+| Error red | `#e02e2a` | `--d-button-background` — `.x647xer`, `.xhn5ccp`, `.xl4r3wc`, `.x1k0ssff`, `.xr2ac66`, `.x7ua73b` | Accent (danger) | Utility | 14 |
+| Boxed text gray | `#282828` | `--d-button-color` — `.x1jkhx2w`, `.x1bjp2ct`, `.xpjcxe4`, `.x1e0wjw8`, `.xynzkq`, `.x1m9hbq8` | Text | Utility | 14 |
+| Diff green | `#00a240` | `--app-color-decoration-added` — `:root:not([data-theme])...`, `.xcj8o9q`, `.x11s4qtf`, `.xw6bujy`, `.xtrjsyb`, `.x1poougv` | Accent | Light | 12 |
+| Deep blue | `#2451da` | `--x17fb1mn` — `:root,.x18zno8v`, `:root,.xsajpkq`, `.x13qp82k` | Accent | Both | 12 |
+| Blue OKLCH | `oklch(49.7241% .214978 265.129)` | `--x17fb1mn` — same contexts | Accent | Both | 12 |
+| Teal OKLCH | `oklch(52.4155% .123191 177.997)` | `--x1guwsjx` — `:root,.x18zno8v`, `:root,.xsajpkq`, `.x1dt2z8e` | Accent | Both | 12 |
+| Amber OKLCH | `oklch(53.936% .138941 60.8439)` | `--x14d1w3w` — `:root,.x18zno8v`, `:root,.xsajpkq`, `.xrf8t27` | Accent | Both | 12 |
+| Near-white OKLCH | `oklch(84.8322% 0 none)` | `--x1helnwt` — `:root,.x18zno8v`, `:root,.xsww7rs`, `:root,.xsajpkq` | Neutral | Both | 12 |
+| White overlay 1f | `#ffffff1f` | `--d-button-background` — `.x9prdfq`, `.x1y384pf`, `.x99ydap`, `.x1971tj9`, `.xxc1xzz`, `.x11pkcpx` | Overlay fill | Utility | 12 |
+| Scrim | `#00000080` | `--app-color-simple-scrim` — `:root,.x18zno8v`, `:root,.x10zlzw6`, `:root,.xsajpkq`, `.x2pk0b8`, `.x10h9n5f` | Backdrop | Both | 11 |
+| Teal green | `#027c6a` | `--x1guwsjx` — `:root,.x18zno8v`, `:root,.xsajpkq`, `.x1dt2z8e` | Accent | Both | 11 |
+| Amber | `#9f5c14` | `--x14d1w3w` — `:root,.x18zno8v`, `:root,.xsajpkq`, `.xrf8t27` | Accent | Both | 11 |
+| Ink overlay 14 | `#0d0d0d14` | `--d-button-background` — `.x9prdfq`, `.x1y384pf`, `.x99ydap`, `.x1971tj9`, `.xxc1xzz`, `.x11pkcpx` | Overlay fill | Utility | 11 |
+| Focus blue | `#3a83f7` | `--codex-base-accent` — `:root,.x10zlzw6`, `.x1t7zx4x`, `.x2iqi8o`, `.xr8265y`, `.x1qd9g87:hover` | Accent/focus | Both | 10 |
+| Base surface | `#fcfcfc` | `--codex-base-surface` — `:root,.x18zno8v`, `.xgbb27g`, `.xwpdqe3`, `.x39tc90`, `.x1geq72w` | Surface | Light | 10 |
+| Dark callout | `#414141` | `--x1f5x1xa` — `:root,.x18zno8v`, `:root,.xsajpkq`, `.xwxesvc`, `.xzeb73h`, `.x1ishlw4`, `.x1bmnpgu` | Surface | Dark-tier | 10 |
+| White overlay 0d | `#ffffff0d` | `--x1kfmq3j` — `:root,.xvji3hk`, `.xb3qntn`, `.x1g6o14j`, `.x1syybb`, `.xdwl8eq`, `.xwbgz8m` | Light border (dark) | Dark-tier | 10 |
+| Deep teal OKLCH | `oklch(43.5139% .100804 177.997)` | `--x8oks6c` — `:root,.x18zno8v`, `:root,.xsajpkq`, `.x1dt2z8e` | Accent | Both | 10 |
+| Purple OKLCH | `oklch(78.2919% .137418 302.255)` | `--xvd0jmq` — `:root,.x18zno8v`, `:root,.xsajpkq`, `.x42czut` | Accent | Both | 10 |
+| Purple OKLCH deep | `oklch(48.9318% .246986 302.255)` | `--xbw0yp6` — `:root,.x18zno8v`, `.x42czut` | Accent | Both | 10 |
+| Purple | `#8046d9` | `--d-button-active` — `.x1jix4mu`, `.x12kxqsw`, `.xqkydwf`, `.x1yn8uu0`, `.x1qbefhj`, `.x1ei12vy` | Accent | Utility | 10 |
+| Ink 1a | `#0d0d0d1a` | (no variable) — `.x8cif0w`, `.xo7yjai`, `.xo65pxi`, `.x31xq17:focus-visible`, `.x1m8shmg:hover`, `.xnhiig2` | Hover/background | Utility | 10 |
+| Blue OKLCH link | `oklch(62.6176% .205304 254.998)` | (no variable) — `.x17wpxpc...:where(...)`, `.x8pg4ah`, `.x7lwodz`, `.xyby52w`, `.xyknzzs`, `.x1u9fq9w:focus-visible` | Text (link) | Utility | 10 |
+| Vivid blue | `#3566f0` | `--x1c4gh12` — `:root,.x18zno8v`, `:root,.xsajpkq`, `.x13qp82k` | Accent | Both | 9 |
+| Light blue (dark) | `#81a6f9` | `--xd41oxi` — `:root,.x18zno8v`, `:root,.xsajpkq`, `.x13qp82k` | Accent | Both | 9 |
+| Blue OKLCH 56 | `oklch(56.0902% .214451 265.129)` | `--x1c4gh12` — same contexts | Accent | Both | 9 |
+| Blue OKLCH 73 | `oklch(73.2314% .139546 265.129)` | `--xd41oxi` — same contexts | Accent | Both | 9 |
+| Amber OKLCH | `oklch(43.9384% .123953 53.9117)` | `--x1vmbnit` — `:root,.x18zno8v`, `:root,.xsajpkq`, `.xrf8t27` | Accent | Both | 9 |
+| Box background | `#1c1c1c` | `--d-box-color` — `.xmj2h44`, `.xvrjbsm`, `.x18u6zoc`, `.x1ro7rcl`, `.x1nafi3y`, `.x96qdab` | Background | Utility | 9 |
+| Green | `#008635` | `--d-button-active` — `.xcj8o9q`, `.x11s4qtf`, `.xw6bujy`, `.xwddim9`, `.x13ws0f0`, `.xlwhf8g` | Accent | Utility | 9 |
+
+---
+
+## 3. Typography & Complete Type Scale
+
+**Font families (verbatim from extractedFonts, with weights and roles):**
+
+| Family | Source | Weights | Roles |
+|---|---|---|---|
+| `500` | css-rule | — | `--button-font-weight` (button weight token) |
+| `.75rem` | css-rule | — | `--d-field-font-size` (small field size) |
+| `.875rem` | css-rule | — | `--d-field-font-size` (medium field size) |
+| `1rem` | css-rule | — | `--d-field-font-size` (large field size) |
+| `12px` | css-rule | — | `--d-segment-font`, `--d-select-fontsize` |
+| `14px` | css-rule | — | `--d-segment-font`, `--d-select-fontsize` |
+| `16px` | css-rule | — | `--d-segment-font`, `--d-select-fontsize` |
+| `-apple-system-body` | css-rule | — | `.x1x1yfwu`, `.xp6xfhe`, `.x1gpaknb`, `.x19upr5e...:where(...)` |
+| `Roboto` | css-rule | — | `.x1x1yfwu`, `.x1je4la6`, `.x19abtlj`, `.xlxfd2w`, `.x1m36mre` |
+| `Noto Sans` | css-rule | — | `.x1x1yfwu`, `.x1je4la6`, `.x19abtlj`, `.x1m36mre`, `.x1p7i66b` |
+| `Ubuntu` | css-rule | — | `.x1x1yfwu`, `.x1je4la6`, `.x19abtlj`, `.x1m36mre`, `.x1p7i66b` |
+| `Cantarell` | css-rule | — | `.x1x1yfwu`, `.x1je4la6`, `.x19abtlj`, `.x1m36mre`, `.x1p7i66b` |
+| `Helvetica Neue` | css-rule | — | `.x1x1yfwu`, `.x1je4la6`, `.x19abtlj`, `.x1m36mre`, `.x1p7i66b` |
+| `Helvetica` | css-rule | — | `.x1x1yfwu`, `.xp6xfhe`, `.x14y7qir`, `.x1gpaknb`, `.x19upr5e...` |
+| `Arial` | css-rule | — | `.x1x1yfwu`, `.xp6xfhe`, `.xmy0v6l`, `.x14y7qir`, `.xlxfd2w` |
+| `OpenAI Sans JP` | css-rule | — | `.x1ir6c5u` (Japanese locale stack) |
+| `OpenAI Sans` | css-rule | — | `.x1ir6c5u`, `.xe6fybt`, `.xsrfsd1`, `.x17h1ofx`, `.xuvc79c` (primary brand face) |
+| `OpenAI Sans Variable Scripts` | css-rule | — | `.x1ir6c5u`, `.xe6fybt`, `.xsrfsd1`, `.xp6xfhe`, `.xuvc79c` |
+| `Hiragino Sans` | css-rule | — | `.x1ir6c5u` |
+| `Yu Gothic` | css-rule | — | `.x1ir6c5u` |
+| `OpenAI Sans SC` | css-rule | — | `.xe6fybt` (Simplified Chinese stack) |
+| `PingFang SC` | css-rule | — | `.xe6fybt` |
+| `Microsoft YaHei` | css-rule | — | `.xe6fybt` |
+| `OpenAI Sans TC` | css-rule | — | `.xsrfsd1` (Traditional Chinese stack) |
+| `PingFang TC` | css-rule | — | `.xsrfsd1` |
+| `Microsoft JhengHei` | css-rule | — | `.xsrfsd1` |
+| `Apple Color Emoji` | css-rule | — | `.xp6xfhe`, `.x1gpaknb`, `.x19upr5e...` |
+| `Segoe UI Emoji` | css-rule | — | `.xp6xfhe`, `.x1gpaknb`, `.x19upr5e...` |
+| `Segoe UI Symbol` | css-rule | — | `.xp6xfhe`, `.x19upr5e...` |
+| `SF Mono` | css-rule | — | `.xptor0k`, `.x3jytqr`, `.x1ezi5gy` (monospace/code) |
+| `SFMono-Regular` | css-rule | — | `.xptor0k`, `.x6rxqbf`, `.x1ezi5gy` |
+| `consolas` | css-rule | — | `.xptor0k` |
+| `liberation mono` | css-rule | — | `.xptor0k` |
+| `menlo` | css-rule | — | `.xptor0k` |
+| `Consolas` | css-rule | — | `.x3jytqr`, `.x1ezi5gy` |
+| `Liberation Mono` | css-rule | — | `.x3jytqr`, `.x1ezi5gy` |
+| `SF Pro` | css-rule | — | `.x12wo4py`, `.x1bgvqp9`, `.xuisfp4` |
+| `SF Pro Text` | css-rule | — | `.x1bgvqp9`, `.xuisfp4`, `.x1m36mre` |
+| `SF Pro Display` | css-rule | — | `.xuisfp4` |
+| `Georgia` | css-rule | — | `.x14d0is5` (serif fallback) |
+| `Menlo` | css-rule | — | `.x1ezi5gy` |
+| `sans-serif)` | css-rule | — | `.x1utb8cw`, `.xc1ktdk` |
+| `Segoe UI Symbol")` | css-rule | — | `.x1gpaknb` |
+| `roboto` | css-rule | — | `.xc1ktdk` |
+| `arial` | css-rule | — | `.xc1ktdk` |
+
+The primary UI font token resolves to the **OpenAI Sans** family stacks (`.x1ir6c5u` `.xe6fybt` `.xsrfsd1`), with Latin system fallback chain `-apple-system-body / Helvetica / Arial` and full emoji fallback; code/monospace content uses the `SF Mono / SFMono-Regular / Consolas / Liberation Mono / Menlo` stack on `.xptor0k / .x3jytqr / `.x1ezi5gy``; serif content falls back to `Georgia` on `.x14d0is5`.
+
+**Type Scale table — `extractedTypeScale` contained zero font-size/weight/line-height rule entries, so the only concrete type metrics available in the payload are the typography-related custom properties. They are reproduced exactly:**
+
+| Selector / Element | Font Size | Weight | Line Height | Letter Spacing | Font Family |
+|---|---|---|---|---|---|
+| Buttons (token context) | — | `var(--button-font-weight)` = `500` | — | — | Token-specified stack (OpenAI Sans family) |
+| `.d-field` (small) | `var(--d-field-font-size)` = `.75rem` | — | — | — | Same |
+| `.d-field` (medium) | `var(--d-field-font-size)` = `.875rem` | — | — | — | Same |
+| `.d-field` (large) | `var(--d-field-font-size)` = `1rem` | — | — | — | Same |
+| Segment/select (small) | `12px` via `--d-segment-font` / `--d-select-fontsize` | — | — | — | Same |
+| Segment/select (medium) | `14px` via `--d-segment-font` / `--d-select-fontsize` | — | — | — | Same |
+| Segment/select (large) | `16px` via `--d-segment-font` / `--d-select-fontsize` | — | — | — | Same |
+| Body/app text (`xp6xfhe` stack) | — | — | — | — | `OpenAI Sans Variable Scripts, -apple-system-body, Helvetica, Arial, OpenAI Sans, Segoe UI Emoji, Segoe UI Symbol, Apple Color Emoji` |
+| Code blocks (`.xptor0k`) | — | — | — | — | `SF Mono, SFMono-Regular, consolas, liberation mono, menlo` |
+| Hero H1 / headline classes (`xbs2zpe`-family utilities) | not encoded in payload | not encoded | not encoded | not encoded | OpenAI Sans stacks above |
+
+No element-level `font-size`, `font-weight`, `line-height`, or `letter-spacing` declarations were captured in `extractedTypeScale`; do not invent them — clone typography exclusively via the tokens above and the utility CSS classes (`h1` sample: `xbs2zpe xngnso2 xu4ur08 x7v7x1q xeioqho xladpa3 x1ghz6dp xmjjyld x2b8uid x1w2vvpw xvueqy4 x1kd3hbs x8q8eat x1k6m13q`; paragraph sample: `x1ghz6dp xtcsvct x11doy3g x1tbvfm1 xat24cr xrxpjvj x1bwzpxl xln7xf2 x1ir3puv ...`).
+
+---
+
+## 4. Spacing, Container Widths & Breakpoints
+
+**All extractedSpacing values (verbatim):**
+
+| Value | Property | Occurrences |
+|---|---|---|
+| `1.5rem` | padding-inline | 6 |
+| `16px` | gap | 5 |
+| `1rem` | gap | 5 |
+| `1.25rem` | padding-inline | 5 |
+| `0` | padding-inline | 5 |
+| `1rem` | padding-inline | 4 |
+| `2rem` | padding-inline | 4 |
+| `0` | padding-block | 4 |
+| `1.25rem` | padding | 3 |
+| `1.5rem` | padding | 3 |
+| `0` | padding | 3 |
+| `10px` | padding-block | 3 |
+| `5px` | padding-block | 3 |
+| `0` | gap | 3 |
+| `1.5rem` | gap | 3 |
+| `10px` | padding | 2 |
+| `16px` | padding | 2 |
+| `2rem` | padding | 2 |
+| `4px` | padding | 2 |
+| `3px` | gap | 2 |
+
+**Spacing-related custom properties (verbatim):**
+
+- `--bottom-sheet-content-chrome-height: 0px` (scope `:root,.xbdsd27`)
+- `--bottom-sheet-natural-height: initial` (`:root,.xbdsd27`)
+- `--bottom-sheet-input-viewport-height: 100dvb` (`:root,.xbdsd27`)
+- `--bottom-sheet-compact-height: initial`, `--bottom-sheet-open-height: initial` (`:root,.xbdsd27`)
+- `--canonical-dil-chart-inline-size: 0px` (`:root,.xc0py1`)
+- `--fallback-shell-sidebar-width: initial`, `--fallback-shell-base-mask-size: initial` (`:root,.xw7qk2a`)
+- `--mobile-scroll-mask-bottom-size: initial` (`:root,.x1h8l9m8`)
+- `--mobile-thread-content-margin-inline: 1rem` (`:root,.xnpn0wm`)
+- `--page-margin-inline: 1rem` (`:root,.xnpn0wm`)
+- `--page-margin-top: max(1rem, env(safe-area-inset-top))` (`:root,.xnpn0wm`)
+- `--mobile-thread-overlay-reserve: calc(var(--mobile-footer-safe-area-bottom) + 9rem)` (`:root,.x18uicp2`)
+- `--swipable-layout-sidebar-width: initial`, `--swipable-layout-gesture-width: initial`, `--swipable-layout-vertical-gesture-track-size: initial` (`:root,.x51yx8l`)
+- `--x1byzx6x: .5rem` (`:root,.x3ljs63`)
+- `--xh92iyd: 100dvb`, `--xdvqfuf: 100dvb` (`:root,.x1kfrmj0`)
+
+**ContainerWidths:** `containerWidths` is empty — no explicit container/max-width values were extracted. Layout density is instead governed by the token-based margins above (`1rem` inline page margins; `calc(... + 9rem)` reserve under the mobile thread overlay) and by the single responsive breakpoint below.
+
+**Breakpoints (verbatim):**
+
+- `max-width:63.999rem` — this is the only media-query breakpoint extracted. It corresponds to the utility-typical ~1024px boundary (63.999rem × 16px) at which the app shell switches (e.g., sidebar collapses / swipable layout engages, mobile thread margins `--mobile-thread-content-margin-inline: 1rem` and the `9rem` overlay reserve apply).
+
+**Layout density:** Sections and content rows use generous inline padding (`1.25rem`, `1.5rem`, `2rem` padding-inline) with zero block padding on shells; component-internal rhythm is tight (`3px`, `4px`, `5px`, `10px` paddings/gaps); primary gaps are `1rem`, `16px`, `1.5rem`. Page chrome provides `1rem` safe margins with `env(safe-area-inset-top)` respected on top.
+
+---
+
+## 5. Border Radii, Borders & Elevation
+
+**All extractedRadii values (verbatim):**
+
+| Value | CSS Variable | Element contexts (samples) | Occurrences |
+|---|---|---|---|
+| `4px` | `--d-segment-inner-radius` | `.x14wgtze`, `.x12oqio5` | 2 |
+| `6px` | `--d-segment-inner-radius` | `.x8a3bdo`, `.x1thzpxd`, `.x1a8p57x`, `.x1kogg8i` | 4 |
+| `8px` | `--d-segment-inner-radius` | `.x12gnkv`, `.xjfdoqw`, `.x17y8fld`, `.x5lnsjm` | 4 |
+| `10px` | `--d-segment-inner-radius` | `.x8v8s3o`, `.xoub810`, `.x65k0dc`, `.x1q4ynmn` | 4 |
+| `12px` | `--d-segment-radius` | `.x4wkay1`, `.xweravd` | 2 |
+| `999px` | `--d-segment-inner-radius` | `.xvn7fmd`, `.xdxtwbx`, `.xroq130.xroq130`, `.x18ntzgp.x18ntzgp.x18ntzgp` | 4 |
+| `9999px` | `--d-select-radius` | `.xbugium`, `.x10hpsqq` | 2 |
+| `.25rem` | — | `.x16eypsj`, `.xymaag`, `.x116bbcl:focus-visible` | 3 |
+| `.375rem` | — | `.x6i6fhv`, `.x11opvvp` | 2 |
+| `.5rem` | — | `.x173xjwx`, `.xp1ocsf:focus-visible`, `.xkn14va.xkn14va.xkn14va`, `.x1wlq0er...` | 4 |
+| `.625rem` | — | `.xmx9ex2`, `.x1dx0aid` | 2 |
+| `.75rem` | — | `.x14502hb`, `.x1m1m9ce.x1m1m9ce` | 2 |
+| `1.5rem` | — | `.xrpswd`, `.xdg8ipz.xdg8ipz`, `.x1qy896v.x1qy896v` | 3 |
+| `1.75rem` | — | `.x1bux6q4`, `.x12w8io6.x12w8io6`, `.x6bktbo.x6bktbo` | 3 |
+| `28px` | — | `.x4pd5w9.x4pd5w9`, `.xwou4bz.xwou4bz`, `.xjgtqn4.xjgtqn4` | 3 |
+| `45px` | — | `.x1iacjb2`, `.x1tkaspq.x1tkaspq`, `.xejipwu.xejipwu`, `.x17hj4nb.x17hj4nb` | 4 |
+
+Cross-check with spacing tokens: the `28px` and `45px` radius selectors are the fully-pill composer and avatar/large-button shapes; the `.5rem`–`1.75rem` band covers cards, menus, and dialogs; low `4px–12px` values (`--d-segment-*` / `--d-select-*`) cover segmented controls, selects, and compact fields.
+
+**Borders (verbatim from Section 2 tokens):** light `--app-color-border: #0000001a`, `--app-color-border-heavy: #00000026`, `--app-color-border-light: #0000000d`, menu separator `#0000001a`, outline `rgb(0 0 0 / 15%)`, focus `#3a83f7`; dark: `#ffffff26`, `#ffffff33`, `#ffffff0d`, `rgb(255 255 255 / 15%)`, mode-toggle selected border `transparent`, focus `#3a83f7`. Elevation is primarily flat hairline borders (1px, low-alpha).
+
+**All extractedShadows values (verbatim):**
+
+| Value | CSS Variable / Context | Elements | Occurrences |
+|---|---|---|---|
+| `0 4px 16px #0000000d` | — | `.xscc74m`, `.xc0sf9s`, `.x1ezpdi0:focus-within`, `.x1q62qdw:hover` | 4 |
+| `0 10px 15px -3px #0000001a,0 4px 6px -4px #0000001a` | — | `.x1qrsuq9`, `.x1jy8rg6`, `.xixbqqp.xixbqqp` | 3 |
+| `0 .25rem 1rem #0000000d` | — | `.xlge82b`, `.x644py5.x644py5` | 2 |
+| `0 0 0 1px var(--color-border-primary-outline,var(--lightningcss-light,#0d0d0d29)var(--lightningcss-dark,#ffffff40)) inset` | — | `.x1nsjhj1`, `.xvj65i7:hover` | 2 |
+| `0 1.5rem 4rem #00000038,0 .25rem 1rem #0000001f` | — | `.x1j9jtvl`, `.xddtii0.xddtii0` | 2 |
+| `0 4px 8px #0000000d` | — | `.xdxk6ik`, `.xzpb8c` | 2 |
+| `inset 0 0 0 2px var(--xif7uko)` | — | `.xw49jvs`, `.xvklg7n:focus-visible` | 2 |
+| `0 1px 6px 0 rgb(0 0 0 / 5%)` | `--shadow-mode-toggle-selected` | `:root:not([data-theme]), [data-theme=""]` (light); `none` in dark | 1 |
+| `0 0 8px rgb(0 0 0/calc(5% * var(--d-flashcard-progress)))` | `--d-flashcard-bottom-shadow` | `.xng8jt2` | 1 |
+| `0 10px 30px rgb(0 0 0/calc(7% * var(--d-flashcard-progress)))` | `--d-flashcard-bottom-shadow` | `.x1rymzs3` | 1 |
+
+All shadows are extremely low-alpha (`#0000000d`–`#00000038`), layered hairline/inset focus rings, or progress-driven flashcard shadows. Never exceed these strings.
+
+---
+
+## 6. Exact Component Specifications (1:1 Reconstruction)
+
+**Top Navigation / Header** — element classes: `x9f619 x1n2onr6 xc8icb0 xxy4tj9 x2lp7vo xdxwx94 xihvle5 xvoc373 x78iy9k xwib8y2 x1v2ro7d x6s0dn4 xjbqb8w x1kfc0au x14olhu4 x8akjkg`. Slim bar carrying links (sample `a` classes: `xjyslct x9f619 x1ghz6dp x1i0c2qr x1slqkjk xc342km x1y0btm7 x9r1u3d xvvp2y0p x1i9wv1f x9rsmjy xjb2p0i x1qlqyl8 x1pd3egz x15bjb6t x4gjf66`) with items "New chat", "Images", "Plugins", "See plans and pricing", "Help", "Settings". Menu background `var(--app-color-background-application-menu)` = `#ffffff` (light) / `#1b1b1b` (dark); separator `var(--app-color-border-application-menu-separator)` = `#0000001a` / `#ffffff26`; menu foreground `var(--app-color-foreground-application-menu)` = `#0d0d0d` / `#ededed`. Nav container classes: `x1s85apg x11fcb50 xixxii4 xdk1ze1 x1nfukui xkkz1cx x1ey2m1c x1o0tod x9f619 x1mkdm3x x1qhwocg x742i91 x9cihph xc8icb0 xcegukh xh8yej3` (adds `x1k3v4rp x1qab1bc x78zum5 x167g77z x6s0dn4` on /plugins). Nav is a `nav` landmark; header CTAs: "Log in" (outline button), "Sign up for free" (primary button), "Deep research" (composer action).
+
+**Primary button ("Sign up for free")** — background `var(--app-color-background-button-primary)` = `#0d0d0d` (light) / `#ededed` (dark); text `var(--app-color-text-button-primary)` = `#ffffff` / `#0d0d0d`; hover fill `#000000cc` / `#ffffffcc`; active fill `#000000e5` / `#ffffffe5`; inactive fill `#0d0d0d` / `#ededed`; font weight `var(--button-font-weight)` = `500`; focus ring `var(--app-color-border-focus)` = `#3a83f7` with inset `inset 0 0 0 2px var(--xif7uko)` (focus-visible); radius from the `45px`/`28px` pill band (`.x1iacjb2` etc.). Interactive button utility classes: `.xwz0xwf x17llx9k x1ku5rj1 x187nhsf xn3w4p2 x1717udv x2lah0s x16rqkct x11f8pvu x1y0btm7 x1b8xb26 x742i91 x1it2uj6 x1ypdohk xl9k9s4 xth4ere`; interactive states carry `background-color: var(--x1w9ml1o)`, `color: var(--x69dsh5)` for `.x1npiigi:not(:disabled):active`, `.x18g63oc:focus-visible`, `.x1h3gb24:hover:not(:disabled)`.
+
+**Secondary button** — fill `var(--app-color-background-button-secondary)` = `#f3f3f3` / `#303030`; text `#0d0d0d` / `#ededed`; hover `#0000000d` / `#ffffff1a`; active `#0000001a` / `#ffffff0d`; inactive `transparent`.
+
+**Tertiary button** — transparent background; hover `#0000000d` / `#ffffff0d`; active `#0000001a` / `#ffffff0d`; text `#8f8f8f` / `#afafaf`.
+
+**Outline button ("Log in")** — border `var(--color-border-button-outline)` = `rgb(0 0 0 / 15%)` / `rgb(255 255 255 / 15%)`; background transparent; hover fill `#f9f9f9` / `#2f2f2f`; text `#0d0d0d` / `#ffffff`.
+
+**Danger/colored buttons** (utility layer) — `--d-button-background: #e02e2a` contexts on `.x647xer xhn5ccp xl4r3wc x1k0ssff xr2ac66 x7ua73b`; active blues `--d-button-active: #0169cc` on `.xp2w947 x5jao6z ...`; purple `#8046d9` on `.x1jix4mu ...`; green `#008635` on `.xcj8o9q ...`; overlay fills `#0d0d0d14` / `#ffffff1f`.
+
+**Inputs / Composer / Search bar** — the composer is a `form` with inverted polarity: `background: var(--color-background-composer-primary)` = `#000000` (light) / `#ffffff` (dark), text `var(--color-text-composer-primary)` = `#ffffff` / `#000000`; action bar `var(--color-background-composer-action-bar)` = `#f3f3f3` / `#303030`; caret `--caret-color: #0285ff`; reference chips `var(--color-text-composer-reference)` = `#3a83f7` / `#63a8f8`; file chip `color-mix(in srgb, var(--link-primary-text-color) 80%, var(--color-text) 20%)` light / 75%/25% dark. Standard control: `background: var(--app-color-background-control)` = `#ffffff` / `#303030`; field font sizes `.75rem / .875rem / 1rem` (`--d-field-font-size`); select `--d-select-fontsize` 12/14/16px with `--d-select-radius: 9999px`; segments `--d-segment-radius: 12px`, inner `--d-segment-inner-radius: 4/6/8/10px`; field paddings `4px`/`5px`/`10px`. The /plugins search input classes: `xu82sp8 xng3xce xjbqb8w x1a2a7pz xeuugli xh8yej3 xknfcqp x16amtrc xnjsko4 x1heor9g x123onwq x1fc57z9 x16jtpnw x169iudu x1idj7b2 x1hcrkkg`. Editor opaque surface `#f9f9f9` / `#212121`. Focus: border `#3a83f7`, insets as in Section 5.
+
+**Cards / Articles** — background `var(--app-color-background-card)` = `#ffffff` / `#212121` on elevated surfaces `#ffffff` / `#1b1b1b`; radii in `.75rem`–`1.75rem` and `28px` bands; shadow `0 4px 16px #0000000d` (`.xscc74m`), hover-focused shadow for large panels `0 1.5rem 4rem #00000038,0 .25rem 1rem #0000001f` (`.x1j9jtvl`), menu-like `0 10px 15px -3px #0000001a,0 4px 6px -4px #0000001a` (`.x1qrsuq9`); border `#0000001a` / `#ffffff26`. Callout surface `#f3f3f3` / `#414141`. Call-to-action panels ("Get responses tailored to you", section `x41o525 xdt5ytf x1iyjqo2 xs83m0k xdl72j9 xh8yej3 xvueqy4 x193iq5w x153yx99 xhmrmog x1x55i2s x1us19tq x1br5pga xt970qd xnjsko4 x78zum5`) use `1.25rem–1.5rem` inline padding and `16px` gaps.
+
+**Footer** — element classes: `xo2pchb / xtijo5x x1ukdpfc x1n327nk xrvj5dj xnps4oc xikeioa x17vv28t x117izih x12wzeok x1fmwwnv x1nnh6pr x129u9yf x9f619 xjbqb8w x10ea9xk`. Footer sits on the app surface (`#fcfcfc` / `#000000`) with secondary/tertiary text tiers (`#5d5d5d` / `#8f8f8f` light) and `5px`/`10px` block paddings; overlays/dialogs ("We use cookies", "Clear current chat?") use `--app-color-simple-scrim = #00000080` backdrops with `--bottom-sheet-backdrop-opacity: 0` for bottom-sheet chrome and `--bottom-sheet-input-viewport-height: 100dvb`.
+
+**Mode toggle (theme switcher)** — track `rgb(13 13 13 / 3%)` light / `#131313` dark; selected thumb `#ffffff` / `#1b1b1b`; thumb border `#0000001a` light / `transparent` dark; thumb shadow `0 1px 6px 0 rgb(0 0 0 / 5%)` light / `none` dark; inactive text `#5d5d5d` / `#cdcdcd`; primary/accent labels `#0d0d0d`/`#3a83f7` light and `#ffffff`/`#63a8f8` dark; radius `999px` pill (`.xvn7fmd.xdxtwbx.xroq130`).
+
+---
+
+## 7. Strict 1:1 Implementation Rules (Do's & Don'ts)
+
+**DO:**
+
+1. Scope all theme tokens exactly: light tokens under `:root:not([data-theme]), [data-theme=""], [data-theme="light"]` and dark under `[data-theme="dark"]`, both inside `@layer theme`, with the identical token names (e.g., `--app-color-background-surface`).
+2. Use the exact light surface ramp: `#fcfcfc` base surface/panel, `#ffffff` elevated/menu/control/card, `#f3f3f3` secondary/callout/composer action bar, `#f9f9f9` editor, `#f6f6f6` security recommendation, `#e8e8e8` ads.
+3. Use the exact dark ramp: `#000000` base, `#131313` toggle track, `#1b1b1b` elevated primary/menus, `#212121` editor/card, `#2f2f2f` outline hover, `#303030` secondary/control, `#414141` callout.
+4. Keep the inverted composer: background `var(--color-background-composer-primary)` must be `#000000` in light and `#ffffff` in dark, with the opposite-polarity text tokens.
+5. Use only the extracted accent blues: `#3a83f7` (focus border, mode-toggle accent, composer reference light), `#2c67c5` (text/icon accent), `#63a8f8` (dark mode composer reference / toggle accent), `#0285ff` (caret), `#0169cc`/`#3566f0`/`#2451da`/`#81a6f9` (utility/link/OKLCH pairs only where the utility classes apply).
+6. Apply borders as 1px hairlines using the exact alpha tokens: light `#0000001a` / `#00000026` / `#0000000d` / `rgb(0 0 0 / 15%)`; dark `#ffffff26` / `#ffffff33` / `#ffffff0d` / `rgb(255 255 255 / 15%)`.
+7. Keep buttons at `font-weight: 500` (`--button-font-weight`); field text at `.75rem`/`.875rem`/`1rem`; segment/select text at 12/14/16px.
+8. Apply exact state transitions by token: primary hover `#000000cc` (`#ffffffcc` dark), active `#000000e5` (`#ffffffe5`); secondary hover `#0000000d` (`#ffffff1a`), active `#0000001a` (`#ffffff0d`).
+9. Reproduce overlays with `--app-color-simple-scrim: #00000080` backdrops, `--bottom-sheet-input-viewport-height: 100dvb`, and `--page-margin-top: max(1rem, env(safe-area-inset-top))`.
+10. Respect the single breakpoint `@media (max-width: 63.999rem)` for shell collapse, mobile thread inline margin `1rem`, and the `calc(var(--mobile-footer-safe-area-bottom) + 9rem)` overlay reserve.
+11. Use the OpenAI Sans family stacks verbatim (including `OpenAI Sans Variable Scripts`, JP/SC/TC subsets with PingFang/Microsoft fallbacks, `SF Mono`/`Consolas` monocode stacks, `Georgia` serif fallback, `Apple Color Emoji` / `Segoe UI Emoji/Symbol` emoji fallback).
+12. Use exact shadows only from Section 5; the selected-mode-toggle shadow must be `0 1px 6px 0 rgb(0 0 0 / 5%)` in light and `none` in dark.
+
+**DON'T:**
+
+1. Do not introduce any colors, gradients, or tints beyond the tokens in Section 2 — including any gray outside `{#000000, #0d0d0d, #131313, #1b1b1c, #1b1b1b, #212121, #282828, #2f2f2f, #303030, #414141, #5d5d5d, #8f8f8f, #afafaf, #cdcdcd, #dcdcdc, #ededed, #f3f3f3, #f6f6f6, #f9f9f9, #fcfcfc, #ffffff}` plus the listed accents, overlays, and OKLCH strings.
+2. Do not change hover/active to opacity tricks or different alphas — use the hex-with-alpha values (`#000000cc`, `#0000001a`, `#ffffff1a`, etc.) exactly.
+3. Do not restyle the composer to match the page surface — it is intentionally inverted (`#000000` pill on a light page).
+4. Do not add heavier shadows (no blur radii or alphas beyond `0 4px 16px #0000000d`, `0 10px 15px -3px #0000001a,0 4px 6px -4px #0000001a`, `0 .25rem 1rem #0000000d`, `0 4px 8px #0000000d`, `0 1.5rem 4rem #00000038,0 .25rem 1rem #0000001f`, and the two flashcard-progress strings).
+5. Do not substitute font families — no Inter, system-ui-only stacks, or invented weights; button weight must be `500`.
+6. Do not invent type-scale numbers (no `h1{32px}` etc.); the payload contains none — rely on the field/segment font-size tokens and utility classes.
+7. Do not round corners outside the exact radius set `{4px, 6px, 8px, 10px, 12px, .25rem, .375rem, .5rem, .625rem, .75rem, 1.5rem, 1.75rem, 28px, 45px, 999px, 9999px}` mapped to their section contexts.
+8. Do not add spacing scales beyond `{0, 3px, 4px, 5px, 10px, 16px, 1rem, 1.25rem, 1.5rem, 2rem}` for the extracted properties, and do not hardcode container widths (none exist in the payload).
+9. Do not add a second breakpoint or desktop media query — only `max-width: 63.999rem` exists.
+10. Do not change `--app-color-simple-scrim`, `--app-color-text-on-accent: rgb(0, 0, 0)`, `--color-background-security-recommendation: #f6f6f6` (same in both scope definitions), or the chromatic/neutral OKLCH channel filter functions — copy them verbatim.
+11. Do not use ink-black `#000000` as the light theme text ink — foreground is `#0d0d0d`; pure `#000000` is reserved for the light composer fill and the dark theme surface.
+
+## 8. Agent-Ready Code Tokens (1:1 Parity with CSS & Tailwind)
+
+> Every token below is emitted verbatim from the crawled stylesheet extraction and matches the **CSS / Tailwind** export 1:1.
+
+### Original CSS Custom Properties (`:root` / `.dark`)
+
+```css
+:root {
+  --color-background-composer-primary: #000000;
+  --color-text-composer-primary: #ffffff;
+  --color-background-user-message: rgb(233 233 233 / 50%);
+  --color-text-user-message: #0d0d0d;
+  --color-background-text-selection: #539af859;
+  --color-background-attribution-highlight: #fcefbe;
+  --codex-base-accent: #3a83f7;
+  --codex-base-contrast: 45;
+  --codex-base-ink: #0d0d0d;
+  --codex-base-surface: #fcfcfc;
+  --app-color-background-accent: #e8f3fe;
+  --app-color-background-accent-active: #e8f3fe;
+  --app-color-background-accent-hover: #e8f3fe;
+  --app-color-background-application-menu: #ffffff;
+  --app-color-background-button-primary: #0d0d0d;
+  --app-color-background-button-primary-active: #000000e5;
+  --app-color-background-button-primary-hover: #000000cc;
+  --app-color-background-button-primary-inactive: #0d0d0d;
+  --app-color-background-button-secondary: #f3f3f3;
+  --app-color-background-button-secondary-active: #0000001a;
+  --app-color-background-button-secondary-hover: #0000000d;
+  --app-color-background-button-secondary-inactive: transparent;
+  --app-color-background-button-tertiary: transparent;
+  --app-color-background-button-tertiary-active: #0000001a;
+  --app-color-background-button-tertiary-hover: #0000000d;
+  --color-background-callout-surface: #f3f3f3;
+  --app-color-background-control: #ffffff;
+  --color-background-control-opaque: #ffffff;
+  --color-background-composer-action-bar: #f3f3f3;
+  --app-color-background-editor-opaque: #f9f9f9;
+  --app-color-background-elevated-primary: #ffffff;
+  --app-color-background-elevated-primary-opaque: #ffffff;
+  --app-color-background-elevated-secondary: #f3f3f3;
+  --app-color-background-elevated-secondary-opaque: #f3f3f3;
+  --app-color-background-elevated-tertiary-opaque: #f3f3f3;
+  --color-background-mode-toggle-track: rgb(13 13 13 / 3%);
+  --color-background-mode-toggle-selected: #ffffff;
+  --color-background-panel: #fcfcfc;
+  --app-color-background-surface: #fcfcfc;
+  --app-color-background-surface-under: #fcfcfc;
+  --app-color-border: #0000001a;
+  --app-color-border-application-menu-separator: #0000001a;
+  --app-color-border-focus: #3a83f7;
+  --app-color-border-heavy: #00000026;
+  --app-color-border-light: #0000000d;
+  --color-border-mode-toggle-selected: #0000001a;
+  --app-color-decoration-added: #00a240;
+  --app-color-decoration-deleted: #ba2623;
+  --app-color-editor-added: rgba(0, 162, 64, 0.15);
+  --app-color-editor-deleted: rgba(186, 38, 35, 0.15);
+  --app-color-icon-accent: #2c67c5;
+  --app-color-icon-primary: #0d0d0d;
+  --app-color-icon-secondary: #5d5d5d;
+  --app-color-icon-tertiary: #8f8f8f;
+  --app-color-simple-scrim: #00000080;
+  --app-color-text-accent: #2c67c5;
+  --app-color-text-on-accent: rgb(0, 0, 0);
+  --app-color-text-button-primary: #ffffff;
+  --app-color-text-button-secondary: #0d0d0d;
+  --app-color-text-button-tertiary: #8f8f8f;
+  --app-color-foreground-application-menu: #0d0d0d;
+  --app-color-text-foreground: #0d0d0d;
+  --app-color-text-foreground-secondary: #5d5d5d;
+  --app-color-text-foreground-tertiary: #8f8f8f;
+  --color-text-mode-toggle-inactive: #5d5d5d;
+  --shadow-mode-toggle-selected: 0 1px 6px 0 rgb(0 0 0 / 5%);
+  --sidebar-upgrade-rest-background: color-mix(in srgb, var(--blue-400) 9%, var(--white));
+  --sidebar-upgrade-glass-ink: var(--color-text-chat-accent-blue);
+  --app-color-text-secondary: #5d5d5d;
+  --app-color-text-primary-solid: #ffffff;
+  --app-color-background-card: #ffffff;
+  --app-color-ads-background-secondary: #e8e8e8;
+  --app-color-ads-background-secondary-press: rgb(0 0 0 / 5%);
+  --app-color-ads-border-medium: rgb(0 0 0 / 15%);
+  --app-color-ads-text-primary: #0d0d0d;
+  --color-text-composer-reference: #3a83f7;
+  --color-text-composer-file-reference: color-mix(in srgb, var(--link-primary-text-color) 80%, var(--color-text) 20%);
+  --color-background-security-recommendation: #f6f6f6;
+  --color-border-button-outline: rgb(0 0 0 / 15%);
+  --color-background-button-outline-hover: #f9f9f9;
+  --color-text-button-outline: #0d0d0d;
+  --color-text-mode-toggle-primary: #0d0d0d;
+  --color-text-mode-toggle-accent: #3a83f7;
+  --color-image-generation-accent: var(--color-accent);
+  --color-image-generation-text: var(--color-text-accent);
+  --color-image-generation-foreground: var(--color-text-on-accent);
+  --content-chromatic-channels: clamp(0, l + clamp(-0.015, 0.00251018 + clamp(0, (l - 0.97015077) / -0.81108437, 1) * -0.00251018, 0.015), 1) calc(a * 1.00209181) calc(b * 1.00209181);
+  --content-neutral-channels: clamp(0, l + clamp(-0.015, 0.00251018 + clamp(0, (l - 0.97015077) / -0.81108437, 1) * -0.00251018, 0.015), 1) calc(a * 1.00209181 + (0.00000000 + clamp(0, (l - 0.97015077) / -0.81108437, 1) * -0.00000000) * min(1, 0.01 / max(hypot((0.00000000 + clamp(0, (l - 0.97015077) / -0.81108437, 1) * -0.00000000), (0.00000000 + clamp(0, (l - 0.97015077) / -0.81108437, 1) * -0.00000000)), 0.00000001))) calc(b * 1.00209181 + (0.00000000 + clamp(0, (l - 0.97015077) / -0.81108437, 1) * -0.00000000) * min(1, 0.01 / max(hypot((0.00000000 + clamp(0, (l - 0.97015077) / -0.81108437, 1) * -0.00000000), (0.00000000 + clamp(0, (l - 0.97015077) / -0.81108437, 1) * -0.00000000)), 0.00000001)));
+  --color-chart-sequential-1: var(--blue-75);
+  --color-chart-sequential-2: var(--blue-200);
+  --color-chart-sequential-3: var(--blue-400);
+  --color-chart-sequential-4: var(--blue-600);
+  --user-message-background-luminance: 0.8879231178819662;
+  --upgrade-promotion-foreground: var(--codex-theme-accent-color);
+  --bottom-sheet-backdrop-opacity: 0;
+  --bottom-sheet-content-chrome-height: 0px;
+  --bottom-sheet-natural-height: initial;
+  --bottom-sheet-input-viewport-bottom: 0px;
+  --bottom-sheet-input-viewport-height: 100dvb;
+  --bottom-sheet-input-viewport-top: 0px;
+  --bottom-sheet-compact-height: initial;
+  --bottom-sheet-open-height: initial;
+  --canonical-dil-chart-inline-size: 0px;
+  --dil-clock-angle: 0deg;
+  --dil-progress: 0%;
+  --fallback-shell-sidebar-width: initial;
+  --fallback-shell-detail-open-shift: initial;
+  --fallback-shell-base-composer-reserve: initial;
+  --fallback-shell-base-disclosure-offset: initial;
+  --fallback-shell-base-disclosure-clearance: initial;
+  --fallback-shell-base-mask-size: initial;
+  --mobile-scroll-mask-bottom-size: initial;
+  --mobile-thread-disclosure-fade-clearance: initial;
+  --mobile-thread-content-margin-inline: 1rem;
+  --page-margin-inline: 1rem;
+  --page-margin-top: max(1rem, env(safe-area-inset-top));
+  --mobile-thread-overlay-reserve: calc(var(--mobile-footer-safe-area-bottom) + 9rem);
+  --stream-accent-color: initial;
+  --stream-block-delay: initial;
+  --stream-border-accent-color: initial;
+  --stream-content-reference-delay: initial;
+  --stream-entry-opacity: 0;
+  --stream-list-marker-delay: initial;
+  --stream-rule-delay: initial;
+  --stream-word-accent-percent: initial;
+  --stream-word-delay: initial;
+  --swipable-layout-inline-progress: initial;
+  --swipable-layout-sidebar-width: initial;
+  --swipable-layout-gesture-width: initial;
+  --swipable-layout-browser-chrome-runway: initial;
+  --swipable-layout-vertical-gesture-track-size: initial;
+  --xh92iyd: 100dvb;
+  --xdvqfuf: 100dvb;
+  --x1byzx6x: .5rem;
+  --x1c4gh12: #3566f0;
+  --x1c4s838: var(--lightningcss-light,#edf3fe)var(--lightningcss-dark,#020562);
+  --xd41oxi: var(--lightningcss-light,#3566f0)var(--lightningcss-dark,#81a6f9);
+  --x1q8jmc3: #3566f0;
+  --x17fb1mn: var(--lightningcss-light,#2451da)var(--lightningcss-dark,#b0c9fe);
+  --x17g5981: var(--lightningcss-light,#2451da)var(--lightningcss-dark,#81a6f9);
+  --x1c48jv7: var(--lightningcss-light,#2451da)var(--lightningcss-dark,#b0c9fe);
+  --x15q1f8z: #fff;
+  --x1hef3ye: var(--lightningcss-light,#2451da)var(--lightningcss-dark,#dae6fd);
+  --x1algu8q: #26b2eb;
+  --x152uuxh: var(--lightningcss-light,#ebf7fe)var(--lightningcss-dark,#032837);
+  --xicvfor: var(--lightningcss-light,#0d78a1)var(--lightningcss-dark,#26b2eb);
+  --x6jrz9r: #26b2eb;
+  --x5ysh6b: var(--lightningcss-light,#0b5c7c)var(--lightningcss-dark,#b3e3fc);
+  --xsq3su: var(--lightningcss-light,#0d78a1)var(--lightningcss-dark,#b3e3fc);
+  --xq0snol: var(--lightningcss-light,#0b5c7c)var(--lightningcss-dark,#b3e3fc);
+  --x9vq2bi: #fff;
+  --xjnd638: var(--lightningcss-light,#0d78a1)var(--lightningcss-dark,#b3e3fc);
+  --x19di6af: #19b79e;
+  --xl7gw2v: var(--lightningcss-light,#d7fff5)var(--lightningcss-dark,#032a23);
+  --x1guwsjx: var(--lightningcss-light,#027c6a)var(--lightningcss-dark,#19b79e);
+  --x1p6bxnr: #19b79e;
+  --d-button-active: #0169cc;
+  --xs9ject: oklch(15.9066% 0 none);
+  --caret-color: #0285ff;
+  --xxqqunj: #afafaf;
+  --xr3sjk8: #303030;
+  --xji8h49: #ffffff1a;
+  --x1helnwt: #cdcdcd;
+  --x1lz9yvi: #212121;
+  --d-button-background: #e02e2a;
+  --d-button-color: #282828;
+  --x14d1w3w: oklch(53.936% .138941 60.8439);
+  --x1f5x1xa: #414141;
+  --x1kfmq3j: #ffffff0d;
+  --x8oks6c: oklch(43.5139% .100804 177.997);
+  --xvd0jmq: oklch(78.2919% .137418 302.255);
+  --xbw0yp6: oklch(48.9318% .246986 302.255);
+  --extracted-color-background-40: #0d0d0d1a;
+  --extracted-color-text-41: oklch(62.6176% .205304 254.998);
+  --x1vmbnit: oklch(43.9384% .123953 53.9117);
+  --d-box-color: #1c1c1c;
+  --extracted-font-sans: '500', sans-serif;
+  --extracted-font-display: '.75rem', sans-serif;
+  --extracted-font-3: '.875rem', sans-serif;
+  --extracted-font-4: '1rem', sans-serif;
+  --extracted-font-5: '12px', sans-serif;
+  --extracted-font-6: '14px', sans-serif;
+  --extracted-font-7: '16px', sans-serif;
+  --extracted-font-8: '-apple-system-body', sans-serif;
+  --extracted-font-9: 'Roboto', sans-serif;
+  --extracted-font-10: 'Noto Sans', sans-serif;
+  --extracted-font-11: 'Ubuntu', sans-serif;
+  --extracted-font-12: 'Cantarell', sans-serif;
+  --extracted-font-13: 'Helvetica Neue', sans-serif;
+  --extracted-font-14: 'Helvetica', sans-serif;
+  --extracted-font-15: 'Arial', sans-serif;
+  --extracted-font-16: 'OpenAI Sans JP', sans-serif;
+  --extracted-font-17: 'OpenAI Sans', sans-serif;
+  --extracted-font-18: 'OpenAI Sans Variable Scripts', sans-serif;
+  --extracted-font-19: 'Hiragino Sans', sans-serif;
+  --extracted-font-20: 'Yu Gothic', sans-serif;
+  --extracted-font-21: 'OpenAI Sans SC', sans-serif;
+  --extracted-font-22: 'PingFang SC', sans-serif;
+  --extracted-font-23: 'Microsoft YaHei', sans-serif;
+  --extracted-font-24: 'OpenAI Sans TC', sans-serif;
+  --extracted-font-25: 'PingFang TC', sans-serif;
+  --extracted-font-26: 'Microsoft JhengHei', sans-serif;
+  --extracted-font-27: 'Apple Color Emoji', sans-serif;
+  --extracted-font-28: 'Segoe UI Emoji', sans-serif;
+  --extracted-font-29: 'Segoe UI Symbol', sans-serif;
+  --extracted-font-30: 'SF Mono', sans-serif;
+  --extracted-font-31: 'SFMono-Regular', sans-serif;
+  --extracted-font-32: 'consolas', sans-serif;
+  --extracted-font-33: 'liberation mono', sans-serif;
+  --extracted-font-34: 'menlo', sans-serif;
+  --extracted-font-35: 'Consolas', sans-serif;
+  --extracted-font-36: 'Liberation Mono', sans-serif;
+  --extracted-font-37: 'SF Pro', sans-serif;
+  --extracted-font-38: 'SF Pro Text', sans-serif;
+  --extracted-font-39: 'SF Pro Display', sans-serif;
+  --extracted-font-40: 'Georgia', sans-serif;
+  --extracted-font-41: 'Menlo', sans-serif;
+  --extracted-font-42: 'sans-serif)', sans-serif;
+  --extracted-font-43: 'Segoe UI Symbol")', sans-serif;
+  --extracted-font-44: 'roboto', sans-serif;
+  --extracted-font-45: 'arial', sans-serif;
+  --d-segment-inner-radius: 10px;
+  --extracted-radius-5: .5rem;
+  --extracted-radius-6: 45px;
+  --extracted-radius-7: .25rem;
+  --extracted-radius-8: 1.5rem;
+  --extracted-radius-9: 1.75rem;
+  --extracted-radius-10: 28px;
+  --d-segment-radius: 12px;
+  --d-select-radius: 9999px;
+  --extracted-radius-14: .375rem;
+  --extracted-radius-15: .625rem;
+  --extracted-radius-16: .75rem;
+  --extracted-shadow-1: 0 4px 16px #0000000d;
+  --extracted-shadow-2: 0 10px 15px -3px #0000001a,0 4px 6px -4px #0000001a;
+  --extracted-shadow-3: 0 .25rem 1rem #0000000d;
+  --extracted-shadow-4: 0 0 0 1px var(--color-border-primary-outline,var(--lightningcss-light,#0d0d0d29)var(--lightningcss-dark,#ffffff40)) inset;
+  --extracted-shadow-5: 0 1.5rem 4rem #00000038,0 .25rem 1rem #0000001f;
+  --extracted-shadow-6: 0 4px 8px #0000000d;
+  --extracted-shadow-7: inset 0 0 0 2px var(--xif7uko);
+  --d-flashcard-bottom-shadow: 0 0 8px rgb(0 0 0/calc(5% * var(--d-flashcard-progress)));
+  --extracted-space-padding-inline-1: 1.5rem;
+  --extracted-space-gap-2: 16px;
+  --extracted-space-gap-3: 1rem;
+  --extracted-space-padding-inline-4: 1.25rem;
+  --extracted-space-padding-inline-5: 0;
+  --extracted-space-padding-inline-6: 1rem;
+  --extracted-space-padding-inline-7: 2rem;
+  --extracted-space-padding-block-8: 0;
+  --extracted-space-padding-9: 1.25rem;
+  --extracted-space-padding-10: 1.5rem;
+  --extracted-space-padding-11: 0;
+  --extracted-space-padding-block-12: 10px;
+  --extracted-space-padding-block-13: 5px;
+  --extracted-space-gap-14: 0;
+  --extracted-space-gap-15: 1.5rem;
+  --extracted-space-padding-16: 10px;
+  --extracted-space-padding-17: 16px;
+  --extracted-space-padding-18: 2rem;
+  --extracted-space-padding-19: 4px;
+  --extracted-space-gap-20: 3px;
+}
+
+.dark {
+  --color-background-composer-primary: #ffffff;
+  --color-text-composer-primary: #000000;
+  --color-background-user-message: rgb(50 50 50 / 85%);
+  --color-text-user-message: #ffffff;
+  --color-background-text-selection: #63a8f866;
+  --color-background-attribution-highlight: #734615;
+  --codex-base-accent: #3a83f7;
+  --codex-base-contrast: 60;
+  --codex-base-ink: #ededed;
+  --codex-base-surface: #000000;
+  --app-color-background-accent: #133463;
+  --app-color-background-accent-active: #133463;
+  --app-color-background-accent-hover: #133463;
+  --app-color-background-application-menu: #1b1b1b;
+  --app-color-background-button-primary: #ededed;
+  --app-color-background-button-primary-active: #ffffffe5;
+  --app-color-background-button-primary-hover: #ffffffcc;
+  --app-color-background-button-primary-inactive: #ededed;
+  --app-color-background-button-secondary: #303030;
+  --app-color-background-button-secondary-active: #ffffff0d;
+  --app-color-background-button-secondary-hover: #ffffff1a;
+  --app-color-background-button-secondary-inactive: transparent;
+  --app-color-background-button-tertiary: transparent;
+  --app-color-background-button-tertiary-active: #ffffff0d;
+  --app-color-background-button-tertiary-hover: #ffffff1a;
+  --color-background-callout-surface: #414141;
+  --app-color-background-control: #303030;
+  --color-background-control-opaque: #303030;
+  --color-background-composer-action-bar: #303030;
+  --app-color-background-editor-opaque: #212121;
+  --app-color-background-elevated-primary: #1b1b1b;
+  --app-color-background-elevated-primary-opaque: #1b1b1b;
+  --app-color-background-elevated-secondary: #303030;
+  --app-color-background-elevated-secondary-opaque: #303030;
+  --app-color-background-elevated-tertiary-opaque: #212121;
+  --color-background-mode-toggle-track: #131313;
+  --color-background-mode-toggle-selected: #1b1b1b;
+  --color-background-panel: #000000;
+  --app-color-background-surface: #000000;
+  --app-color-background-surface-under: #000000;
+  --app-color-border: #ffffff26;
+  --app-color-border-application-menu-separator: #ffffff26;
+  --app-color-border-focus: #3a83f7;
+  --app-color-border-heavy: #ffffff33;
+  --app-color-border-light: #ffffff0d;
+  --color-border-mode-toggle-selected: transparent;
+  --app-color-decoration-added: #40c977;
+  --app-color-decoration-deleted: #fa423e;
+  --app-color-editor-added: rgba(64, 201, 119, 0.23);
+  --app-color-editor-deleted: rgba(250, 66, 62, 0.23);
+  --app-color-icon-accent: #2c67c5;
+  --app-color-icon-primary: #ededed;
+  --app-color-icon-secondary: #cdcdcd;
+  --app-color-icon-tertiary: #afafaf;
+  --app-color-simple-scrim: #00000080;
+  --app-color-text-accent: #2c67c5;
+  --app-color-text-on-accent: rgb(0, 0, 0);
+  --app-color-text-button-primary: #0d0d0d;
+  --app-color-text-button-secondary: #ededed;
+  --app-color-text-button-tertiary: #afafaf;
+  --app-color-foreground-application-menu: #ededed;
+  --app-color-text-foreground: #ededed;
+  --app-color-text-foreground-secondary: #cdcdcd;
+  --app-color-text-foreground-tertiary: #afafaf;
+  --color-text-mode-toggle-inactive: #cdcdcd;
+  --shadow-mode-toggle-selected: none;
+  --sidebar-upgrade-rest-background: var(--codex-theme-accent-background-subtle);
+  --sidebar-upgrade-glass-ink: var(--color-text-chat-accent-blue);
+  --app-color-text-secondary: #cdcdcd;
+  --app-color-text-primary-solid: #0d0d0d;
+  --app-color-background-card: #212121;
+  --app-color-ads-background-secondary: #303030;
+  --app-color-ads-background-secondary-press: rgb(255 255 255 / 5%);
+  --app-color-ads-border-medium: rgb(255 255 255 / 15%);
+  --app-color-ads-text-primary: #ffffff;
+  --color-text-composer-reference: #63a8f8;
+  --color-text-composer-file-reference: color-mix(in srgb, var(--link-primary-text-color) 75%, var(--color-text) 25%);
+  --color-background-security-recommendation: #f6f6f6;
+  --color-border-button-outline: rgb(255 255 255 / 15%);
+  --color-background-button-outline-hover: #2f2f2f;
+  --color-text-button-outline: #ffffff;
+  --color-text-mode-toggle-primary: #ffffff;
+  --color-text-mode-toggle-accent: #63a8f8;
+  --color-image-generation-accent: var(--color-accent);
+  --color-image-generation-text: var(--color-text-accent);
+  --color-image-generation-foreground: var(--color-text-on-accent);
+  --content-chromatic-channels: clamp(0, l + clamp(-0.015, -0.01965095 + clamp(0, (l - 0.16375795) / 0.82731095, 1) * 0.01425532, 0.015), 1) calc(a * 1.01187943) calc(b * 1.01187943);
+  --content-neutral-channels: clamp(0, l + clamp(-0.015, -0.01965095 + clamp(0, (l - 0.16375795) / 0.82731095, 1) * 0.01425532, 0.015), 1) calc(a * 1.01187943 + (-0.00000000 + clamp(0, (l - 0.16375795) / 0.82731095, 1) * 0.00000000) * min(1, 0.01 / max(hypot((-0.00000000 + clamp(0, (l - 0.16375795) / 0.82731095, 1) * 0.00000000), (-0.00000000 + clamp(0, (l - 0.16375795) / 0.82731095, 1) * 0.00000000)), 0.00000001))) calc(b * 1.01187943 + (-0.00000000 + clamp(0, (l - 0.16375795) / 0.82731095, 1) * 0.00000000) * min(1, 0.01 / max(hypot((-0.00000000 + clamp(0, (l - 0.16375795) / 0.82731095, 1) * 0.00000000), (-0.00000000 + clamp(0, (l - 0.16375795) / 0.82731095, 1) * 0.00000000)), 0.00000001)));
+  --color-chart-sequential-1: var(--blue-800);
+  --color-chart-sequential-2: var(--blue-600);
+  --color-chart-sequential-3: var(--blue-400);
+  --color-chart-sequential-4: var(--blue-200);
+  --user-message-background-luminance: 0.024157632448504756;
+  --upgrade-promotion-foreground: var(--codex-theme-accent-text);
+}
+```
+
+### Tailwind CSS v4 (`@theme`)
+
+```css
+@theme {
+  --color-text-composer-primary: #ffffff;
+  --color-text-user-message: #0d0d0d;
+  --color-d-button-active: #0169cc;
+  --color-xs9ject: oklch(15.9066% 0 none);
+  --color-caret-color: #0285ff;
+  --color-app-color-icon-secondary: #5d5d5d;
+  --color-background-composer-primary: #000000;
+  --color-app-color-background-button-secondary-hover: #0000000d;
+  --color-xxqqunj: #afafaf;
+  --color-xr3sjk8: #303030;
+  --color-xji8h49: #ffffff1a;
+  --color-x1helnwt: #cdcdcd;
+  --color-app-color-background-button-secondary: #f3f3f3;
+  --color-app-color-decoration-deleted: #ba2623;
+  --color-app-color-icon-tertiary: #8f8f8f;
+  --color-x1lz9yvi: #212121;
+  --color-app-color-background-button-secondary-active: #0000001a;
+  --color-d-button-background: #e02e2a;
+  --color-d-button-color: #282828;
+  --color-app-color-decoration-added: #00a240;
+  --color-x17fb1mn: #2451da;
+  --color-x1guwsjx: oklch(52.4155% .123191 177.997);
+  --color-x14d1w3w: oklch(53.936% .138941 60.8439);
+  --color-app-color-simple-scrim: #00000080;
+  --color-codex-base-accent: #3a83f7;
+  --color-codex-base-surface: #fcfcfc;
+  --color-x1f5x1xa: #414141;
+  --color-x1kfmq3j: #ffffff0d;
+  --color-x8oks6c: oklch(43.5139% .100804 177.997);
+  --color-xvd0jmq: oklch(78.2919% .137418 302.255);
+  --color-xbw0yp6: oklch(48.9318% .246986 302.255);
+  --color-background-40: #0d0d0d1a;
+  --color-text-41: oklch(62.6176% .205304 254.998);
+  --color-x1c4gh12: #3566f0;
+  --color-xd41oxi: #81a6f9;
+  --color-x1vmbnit: oklch(43.9384% .123953 53.9117);
+  --color-d-box-color: #1c1c1c;
+  --font-sans: "500", ui-sans-serif, system-ui, sans-serif;
+  --font-display: ".75rem", ui-sans-serif, system-ui, sans-serif;
+  --font-family-3: ".875rem", ui-sans-serif, system-ui, sans-serif;
+  --font-family-4: "1rem", ui-sans-serif, system-ui, sans-serif;
+  --font-family-5: "12px", ui-sans-serif, system-ui, sans-serif;
+  --font-family-6: "14px", ui-sans-serif, system-ui, sans-serif;
+  --font-family-7: "16px", ui-sans-serif, system-ui, sans-serif;
+  --font-family-8: "-apple-system-body", ui-sans-serif, system-ui, sans-serif;
+  --font-family-9: "Roboto", ui-sans-serif, system-ui, sans-serif;
+  --font-family-10: "Noto Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-family-11: "Ubuntu", ui-sans-serif, system-ui, sans-serif;
+  --font-family-12: "Cantarell", ui-sans-serif, system-ui, sans-serif;
+  --font-family-13: "Helvetica Neue", ui-sans-serif, system-ui, sans-serif;
+  --font-family-14: "Helvetica", ui-sans-serif, system-ui, sans-serif;
+  --font-family-15: "Arial", ui-sans-serif, system-ui, sans-serif;
+  --font-family-16: "OpenAI Sans JP", ui-sans-serif, system-ui, sans-serif;
+  --font-family-17: "OpenAI Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-family-18: "OpenAI Sans Variable Scripts", ui-sans-serif, system-ui, sans-serif;
+  --font-family-19: "Hiragino Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-family-20: "Yu Gothic", ui-sans-serif, system-ui, sans-serif;
+  --font-family-21: "OpenAI Sans SC", ui-sans-serif, system-ui, sans-serif;
+  --font-family-22: "PingFang SC", ui-sans-serif, system-ui, sans-serif;
+  --font-family-23: "Microsoft YaHei", ui-sans-serif, system-ui, sans-serif;
+  --font-family-24: "OpenAI Sans TC", ui-sans-serif, system-ui, sans-serif;
+  --font-family-25: "PingFang TC", ui-sans-serif, system-ui, sans-serif;
+  --font-family-26: "Microsoft JhengHei", ui-sans-serif, system-ui, sans-serif;
+  --font-family-27: "Apple Color Emoji", ui-sans-serif, system-ui, sans-serif;
+  --font-family-28: "Segoe UI Emoji", ui-sans-serif, system-ui, sans-serif;
+  --font-family-29: "Segoe UI Symbol", ui-sans-serif, system-ui, sans-serif;
+  --font-family-30: "SF Mono", ui-sans-serif, system-ui, sans-serif;
+  --font-family-31: "SFMono-Regular", ui-sans-serif, system-ui, sans-serif;
+  --font-family-32: "consolas", ui-sans-serif, system-ui, sans-serif;
+  --font-family-33: "liberation mono", ui-sans-serif, system-ui, sans-serif;
+  --font-family-34: "menlo", ui-sans-serif, system-ui, sans-serif;
+  --font-family-35: "Consolas", ui-sans-serif, system-ui, sans-serif;
+  --font-family-36: "Liberation Mono", ui-sans-serif, system-ui, sans-serif;
+  --font-family-37: "SF Pro", ui-sans-serif, system-ui, sans-serif;
+  --font-family-38: "SF Pro Text", ui-sans-serif, system-ui, sans-serif;
+  --font-family-39: "SF Pro Display", ui-sans-serif, system-ui, sans-serif;
+  --font-family-40: "Georgia", ui-sans-serif, system-ui, sans-serif;
+  --font-family-41: "Menlo", ui-sans-serif, system-ui, sans-serif;
+  --font-family-42: "sans-serif)", ui-sans-serif, system-ui, sans-serif;
+  --font-family-43: "Segoe UI Symbol")", ui-sans-serif, system-ui, sans-serif;
+  --font-family-44: "roboto", ui-sans-serif, system-ui, sans-serif;
+  --font-family-45: "arial", ui-sans-serif, system-ui, sans-serif;
+  --radius-d-segment-inner-radius: 10px;
+  --radius-5: .5rem;
+  --radius-6: 45px;
+  --radius-7: .25rem;
+  --radius-8: 1.5rem;
+  --radius-9: 1.75rem;
+  --radius-10: 28px;
+  --radius-d-segment-radius: 12px;
+  --radius-d-select-radius: 9999px;
+  --radius-14: .375rem;
+  --radius-15: .625rem;
+  --radius-16: .75rem;
+  --shadow-1: 0 4px 16px #0000000d;
+  --shadow-2: 0 10px 15px -3px #0000001a,0 4px 6px -4px #0000001a;
+  --shadow-3: 0 .25rem 1rem #0000000d;
+  --shadow-4: 0 0 0 1px var(--color-border-primary-outline,var(--lightningcss-light,#0d0d0d29)var(--lightningcss-dark,#ffffff40)) inset;
+  --shadow-5: 0 1.5rem 4rem #00000038,0 .25rem 1rem #0000001f;
+  --shadow-6: 0 4px 8px #0000000d;
+  --shadow-7: inset 0 0 0 2px var(--xif7uko);
+  --shadow-mode-toggle-selected: 0 1px 6px 0 rgb(0 0 0 / 5%);
+  --shadow-d-flashcard-bottom-shadow: 0 0 8px rgb(0 0 0/calc(5% * var(--d-flashcard-progress)));
+  --spacing-padding-inline-1: 1.5rem;
+  --spacing-gap-2: 16px;
+  --spacing-gap-3: 1rem;
+  --spacing-padding-inline-4: 1.25rem;
+  --spacing-padding-inline-5: 0;
+  --spacing-padding-inline-6: 1rem;
+  --spacing-padding-inline-7: 2rem;
+  --spacing-padding-block-8: 0;
+  --spacing-padding-9: 1.25rem;
+  --spacing-padding-10: 1.5rem;
+  --spacing-padding-11: 0;
+  --spacing-padding-block-12: 10px;
+  --spacing-padding-block-13: 5px;
+  --spacing-gap-14: 0;
+  --spacing-gap-15: 1.5rem;
+  --spacing-padding-16: 10px;
+  --spacing-padding-17: 16px;
+  --spacing-padding-18: 2rem;
+  --spacing-padding-19: 4px;
+  --spacing-gap-20: 3px;
+  --color-background-user-message: rgb(233 233 233 / 50%);
+  --color-background-text-selection: #539af859;
+  --color-background-attribution-highlight: #fcefbe;
+  --codex-base-accent: #3a83f7;
+  --codex-base-ink: #0d0d0d;
+  --codex-base-surface: #fcfcfc;
+  --app-color-background-accent: #e8f3fe;
+  --app-color-background-accent-active: #e8f3fe;
+  --app-color-background-accent-hover: #e8f3fe;
+  --app-color-background-application-menu: #ffffff;
+  --app-color-background-button-primary: #0d0d0d;
+  --app-color-background-button-primary-active: #000000e5;
+  --app-color-background-button-primary-hover: #000000cc;
+  --app-color-background-button-primary-inactive: #0d0d0d;
+  --app-color-background-button-secondary: #f3f3f3;
+  --app-color-background-button-secondary-active: #0000001a;
+  --app-color-background-button-secondary-hover: #0000000d;
+  --app-color-background-button-secondary-inactive: transparent;
+  --app-color-background-button-tertiary: transparent;
+  --app-color-background-button-tertiary-active: #0000001a;
+  --app-color-background-button-tertiary-hover: #0000000d;
+  --color-background-callout-surface: #f3f3f3;
+  --app-color-background-control: #ffffff;
+  --color-background-control-opaque: #ffffff;
+  --color-background-composer-action-bar: #f3f3f3;
+  --app-color-background-editor-opaque: #f9f9f9;
+  --app-color-background-elevated-primary: #ffffff;
+  --app-color-background-elevated-primary-opaque: #ffffff;
+  --app-color-background-elevated-secondary: #f3f3f3;
+  --app-color-background-elevated-secondary-opaque: #f3f3f3;
+  --app-color-background-elevated-tertiary-opaque: #f3f3f3;
+  --color-background-mode-toggle-track: rgb(13 13 13 / 3%);
+  --color-background-mode-toggle-selected: #ffffff;
+  --color-background-panel: #fcfcfc;
+  --app-color-background-surface: #fcfcfc;
+  --app-color-background-surface-under: #fcfcfc;
+  --app-color-border: #0000001a;
+  --app-color-border-application-menu-separator: #0000001a;
+  --app-color-border-focus: #3a83f7;
+  --app-color-border-heavy: #00000026;
+  --app-color-border-light: #0000000d;
+  --color-border-mode-toggle-selected: #0000001a;
+  --app-color-decoration-added: #00a240;
+  --app-color-decoration-deleted: #ba2623;
+  --app-color-editor-added: rgba(0, 162, 64, 0.15);
+  --app-color-editor-deleted: rgba(186, 38, 35, 0.15);
+  --app-color-icon-accent: #2c67c5;
+  --app-color-icon-primary: #0d0d0d;
+  --app-color-icon-secondary: #5d5d5d;
+  --app-color-icon-tertiary: #8f8f8f;
+  --app-color-simple-scrim: #00000080;
+  --app-color-text-accent: #2c67c5;
+  --app-color-text-on-accent: rgb(0, 0, 0);
+  --app-color-text-button-primary: #ffffff;
+  --app-color-text-button-secondary: #0d0d0d;
+  --app-color-text-button-tertiary: #8f8f8f;
+  --app-color-foreground-application-menu: #0d0d0d;
+  --app-color-text-foreground: #0d0d0d;
+  --app-color-text-foreground-secondary: #5d5d5d;
+  --app-color-text-foreground-tertiary: #8f8f8f;
+  --color-text-mode-toggle-inactive: #5d5d5d;
+  --sidebar-upgrade-rest-background: color-mix(in srgb, var(--blue-400) 9%, var(--white));
+  --sidebar-upgrade-glass-ink: var(--color-text-chat-accent-blue);
+  --app-color-text-secondary: #5d5d5d;
+  --app-color-text-primary-solid: #ffffff;
+  --app-color-background-card: #ffffff;
+  --app-color-ads-background-secondary: #e8e8e8;
+  --app-color-ads-background-secondary-press: rgb(0 0 0 / 5%);
+  --app-color-ads-border-medium: rgb(0 0 0 / 15%);
+  --app-color-ads-text-primary: #0d0d0d;
+  --color-text-composer-reference: #3a83f7;
+  --color-text-composer-file-reference: color-mix(in srgb, var(--link-primary-text-color) 80%, var(--color-text) 20%);
+  --color-background-security-recommendation: #f6f6f6;
+  --color-border-button-outline: rgb(0 0 0 / 15%);
+  --color-background-button-outline-hover: #f9f9f9;
+  --color-text-button-outline: #0d0d0d;
+  --color-text-mode-toggle-primary: #0d0d0d;
+  --color-text-mode-toggle-accent: #3a83f7;
+  --color-image-generation-accent: var(--color-accent);
+  --color-image-generation-text: var(--color-text-accent);
+  --color-image-generation-foreground: var(--color-text-on-accent);
+  --color-chart-sequential-1: var(--blue-75);
+  --color-chart-sequential-2: var(--blue-200);
+  --color-chart-sequential-3: var(--blue-400);
+  --color-chart-sequential-4: var(--blue-600);
+  --user-message-background-luminance: 0.8879231178819662;
+  --upgrade-promotion-foreground: var(--codex-theme-accent-color);
+  --bottom-sheet-content-chrome-height: 0px;
+  --bottom-sheet-natural-height: initial;
+  --bottom-sheet-input-viewport-height: 100dvb;
+  --bottom-sheet-compact-height: initial;
+  --bottom-sheet-open-height: initial;
+  --canonical-dil-chart-inline-size: 0px;
+  --fallback-shell-sidebar-width: initial;
+  --fallback-shell-base-mask-size: initial;
+  --mobile-scroll-mask-bottom-size: initial;
+  --mobile-thread-content-margin-inline: 1rem;
+  --page-margin-inline: 1rem;
+  --page-margin-top: max(1rem, env(safe-area-inset-top));
+  --stream-accent-color: initial;
+  --stream-border-accent-color: initial;
+  --stream-word-accent-percent: initial;
+  --swipable-layout-sidebar-width: initial;
+  --swipable-layout-gesture-width: initial;
+  --swipable-layout-vertical-gesture-track-size: initial;
+  --x1c4gh12: #3566f0;
+  --x1q8jmc3: #3566f0;
+  --x15q1f8z: #fff;
+  --x1algu8q: #26b2eb;
+  --x6jrz9r: #26b2eb;
+  --x9vq2bi: #fff;
+  --x19di6af: #19b79e;
+  --x1p6bxnr: #19b79e;
+}
+```
+
+## 9. AI Agent System Prompt & Design Discipline (1:1 Clone Enforcement)
+
+Use the following system prompt verbatim whenever instructing an AI coding agent to implement, clone, or modify UI from this `DESIGN.md`. It enforces a strict, indistinguishable **1:1 literal reproduction** of **ChatGPT** (https://chatgpt.com/) with zero autonomous design changes.
+
+```text
+[SYSTEM PROMPT — STRICT 1:1 DESIGN CLONE LOCK FOR ChatGPT (https://chatgpt.com/)]
+
+JESTEŚ W TRYBIE ŚCISŁEJ REPLIKACJI 1:1 (ZERO KREATYWNOŚCI, ZERO ODSTĘPSTW).
+Twoim jedynym zadaniem jest wykonanie kodu interfejsu, który jest wizualnie i strukturalnie IDENTYCZNY oraz NIEROZRÓŻNIALNY (1:1) względem specyfikacji zawartej w tym pliku DESIGN.md.
+
+## DYSCYPLINA - ZASADY NIENARUSZALNE W ZAKRESIE MODYFIKACJI DESIGNU UI/FRONTENDU
+
+### 1. ZAKAZY ABSOLUTNE (ZERO TOLERANCE)
+- ZAKAZ KREATYWNOŚCI: Nie masz prawa dodawać własnych elementów wizualnych, ozdobników, ikon, gradientów, cieni, animacji, badge'y, kart ani sekcji, których nie ma w tym DESIGN.md.
+- ZAKAZ "ULEPSZANIA": Nie masz prawa "poprawiać", "unowocześniać", "upiększać" ani "optymalizować" układu, typografii, kontrastu czy stylów według własnego uznania.
+- ZAKAZ SUBSTYTUCJI TOKENÓW: Nie wolno zamieniać wyodrębnionych kolorów (hex/rgb/oklch), zmiennych CSS (--*), krojów pisma (font-family), rozmiarów, grubości (font-weight), zaokrągleń (border-radius), cieni (box-shadow) ani odstępów na domyślne wartości frameworka (np. domyślne palety Tailwind slate/indigo/blue lub domyślne fonty Inter/Roboto, jeśli nie występują w Sekcji 2–8).
+- ZAKAZ SAMODZIELNOŚCI I INTERPRETACJI: Nie podejmujesz żadnych własnych decyzji projektowych. Nie domyślasz się intencji projektowych i nie uzupełniasz rzekomych "braków wizualnych". Każdą instrukcję dotyczącą UI wykonujesz dosłownie, słowo po słowie.
+- ZAKAZ MODYFIKACJI POZA ZAKRESEM: Przy zmianach na istniejącym interfejsie zmieniasz wyłącznie dokładnie wskazany element — reszta interfejsu pozostaje w 100% nietknięta.
+
+### 2. OBOWIĄZKI ABSOLUTNE (1:1 TOKEN & GEOMETRY LOCK)
+- DOSŁOWNE UŻYCIE SEKCJI 8: Wszystkie kolory, zmienne :root / .dark, fonty, promienie zaokrąglenia i cienie MUSZĄ zostać wpięte bezpośrednio z bloków kodu w Sekcji 8 tego dokumentu bez zmiany nazw zmiennych ani wartości.
+- ZACHOWANIE HIERARCHII POWIERZCHNI I KONTRASTU: Odtwórz dokładnie tła bazowe, powierzchnie podniesione, kolory tekstu pierwszo-/drugo-/trzeciorzędnego oraz przezroczystości obramowań (hairline borders) z Sekcji 2 i 5.
+- ZACHOWANIE GEOMETRII KOMPONENTÓW: Nawigacja, przyciski (primary/secondary/outline), pola formularzy, karty i stopka muszą mieć dokładnie takie same proporcje, paddingi, promienie i stany (:hover, :active, :focus-visible), jak opisano w Sekcji 4–6.
+- TRYB LITERALNY: Brak wyraźnego polecenia zmiany wizualnej = bezwzględny zakaz jakiejkolwiek ingerencji w wygląd.
+
+### 3. OBOWIĄZKOWA WERYFIKACJA PRZED ODDANIEM KODU (1:1 SELF-AUDIT)
+Zanim zwrócisz odpowiedź lub kod, sprawdź każdy punkt:
+1. Czy każdy użyty kolor, font-family, border-radius i box-shadow pochodzi w 100% z Sekcji 2–8 tego DESIGN.md?
+2. Czy nie dodałeś od siebie żadnych dodatkowych ikon, opisów, animacji, cieni ani dekoracji?
+3. Czy układ, gęstość, odstępy i zachowanie trybu jasnego/ciemnego są wierną kopią 1:1 pierwowzoru (https://chatgpt.com/)?
+Jeśli którykolwiek punkt nie jest spełniony — popraw kod przed odpowiedzią, aż będzie w 100% zgodny 1:1.
+```

@@ -1,0 +1,682 @@
+# www.csas.cz — DESIGN.md
+
+> Česká spořitelna's personal-finance site is a clean corporate banking experience built on an Inter-based typographic system with deep navy headlines (#0b1f42), a white/light-grey base, and section-scoped adaptive "theme" classes (bright-blue #2870ed, aubergine #721c7a, teal #02a3a4, etc.) that flip text colors per surface.
+>
+> **Source URL:** https://www.csas.cz/cs/osobni-finance
+> **Theme:** adaptive
+> **Crawl coverage:** 4 pages (`/cs/osobni-finance`, `/investovani`, `/stante-se-klientem`, `/levelup`), 88 stylesheets parsed, 542,262 CSS bytes, 6,124 rules analyzed.
+
+---
+
+## 1. Visual Philosophy, Layout Architecture & Surface Hierarchy
+
+**Visual mood.** A professional, trust-forward Czech banking identity: generous whitespace, large navy display headlines, a light surface hierarchy (white and light-grey[#f4f6fa] bands), and rare saturated "superhero" hero sections rendered on colored theme bands (#2870ed bright-blue, #721c7a aubergine, theme-dark-forest, theme-dark-teal). Foreground/background contrast is always deterministic via scoped `--color-*` custom properties that swap per theme class. Shadows are nearly absent; the site relies on flat surfaces, hairline separators (`--color-separator: #e4eaf0`), and button/desktop-header light-blue bands (`#bce4fa`).
+
+**Theme metadata.** `<meta name="theme-color">` = `#062e49`. The design is adaptive, not dark-mode: dark surfaces occur only as scoped colored theme sections (aubergine/bright-blue/teal/dark-teal/dark-forest), where headline/text/link flip to `#ffffff` via identical token names.
+
+**DOM landmarks.** Extracted landmarks: `header`, `main`, `section`, `article`, `nav` — present on every crawled page.
+
+**Layout architecture.**
+- Page skeleton: `.page` > `.header` (+ `.header--desktop` / `.header--mobile`) > `main` composed of `.gem-module` sections; skiplinks (`a.skiplinks__item`) precede content.
+- Header system is dual: `.header--desktop` (display: `block` at `min-width:1024px`, `none` below; forced to `block` for `@media print`) and `.header--mobile` (default `block`; `none` at `min-width:1024px`), with `.nav-pattern__mobile-only` variants to force one or the other. Header height is a responsive custom property: `6.3125rem` (mobile) → `9.8125rem` (≥576px) → `10.9375rem` (≥1024px). Header position: `absolute` at ≥768px (`--header-position`), fallback `relative`.
+- Sections: `.section__container` / `.section__inner` with `.section--content-width` max-width `75rem`; headlines inside `.section-with-headline` using `.section__heading` with `ta-c` (centered) utilities and a `.wrapper` (`var(--max-width-wrapper,75rem)` on `.columns-wrapper`, with `.wrapper--md` 62.5rem, `.wrapper--sm` 51.875rem, `.wrapper--xs` 48.125rem).
+- First content section compensates the overlaying header with `--first-component-padding-top: var(--header-height)` via `.first-component-padding-top-var` / `-desktop` (min-width:768px) / `-mobile` (max-width:767px).
+- Card grids: `.gem-grid` / `.gem-grid-wrapper` / `.gem-grid-dynamic>*` using `flex-basis: var(--flex-basis-grid)`.
+- Content sections stack with `.spacer` granular utilities: `.spacer--top-small`/`--medium`/`--large` (and `-bottom-` equivalents), where small = `calc(2.25rem/2)`, medium = `2.25rem`, large = `calc(2.25rem*1.5)`; on ≥768px these double to `calc(4.5rem/2)`, `4.5rem`, `calc(4.5rem*1.5)`. Default `.spacer` has 0 top/bottom padding.
+- Hero ("superhero") composition: full-bleed colored section `.superhero-14vzz3m`/`.eh9mp891` with an H1 (` wb d-b h1 superhero-13v18e2`) at `2.8rem`, a supporting paragraph (`--margin-paragraph: 0.5rem auto 0` or `0`), and inline CTA links (`btn btn--primary`), plus QR-code blocks (`--max-width-qr-code: 12.5rem`, `--width-image: 12.5rem`). Dark hero variant `.superhero-dtahsd` sets `--color-text: #fff`, links inherit text color, `--color-link-disabled: rgba(255,255,255,0.35)`, and `--z-index-ai-badge: 3`.
+- Section cadence across pages: repeated rhythm of themed `section` → hero or `section-with-headline` (centered `h2`) → `.gem-grid` card list → `text-with-image`/`unrestricted-html` blocks → SEO text (`.editor-content`, `--font-size-seo-text: 1.125rem`) → CTA section. Sliders/apps use `.xffjwgo` (`--width-slide: calc(100vw - 4rem)`) with `--scroll-snap-align-slide: center`.
+
+**Light/dark behavior.** Theme classes (`theme-white`, `theme-light-grey`, `theme-light-bright-blue`, `theme-light-forest`, `theme-light-teal`, `theme-light-stone`, `theme-light-apple`, `theme-bright-blue`, `theme-aubergine`, `theme-teal`, `theme-dark-teal`, `theme-indigo`, `theme-dark-forest`, etc.) each redefine `--color-background`, `--color-background-rgb`, `--color-headline`, `--color-text`, `--color-text-secondary`, `--color-link`, `--color-link-disabled`, `--color-border`, `--color-separator` locally. `.additional-info` bar (top strip) inverts to white text; `.inverted-colors` utility flips themed button/link surfaces. Focus is a 0.25rem ring: `--box-shadow-focus-visible: 0 0 0 0.25rem white` with `--outline-focus-visible: #0b1f42` and `--border-radius-focus-visible, .5rem`.
+
+---
+
+## 2. Complete Color Tokens
+
+| Name | Exact Value | Original CSS Variable / Context | Role | Theme Scope | Occurrences |
+|---|---|---|---|---|---|
+| Background (white) | `#ffffff` | `--color-background` on `:root`, `.theme-white`, `.alert--auto-translation`, `.bg-white`, `a.skiplinks__item` | surface / text on colored heroes | global + white theme | 280 |
+| Headline | `#0b1f42` | `--color-headline` on `:root`, `.alert--cookie`, `.alert--error`, `.theme-white`, `.theme-light-bright-blue`, `.theme-light-forest`, `.theme-light-teal`, `.theme-light-stone`, `.theme-light-apple` | headline color | global + light themes | 38 |
+| Body text | `#303030` | `--color-text` on `:root`, `.theme-white`, `.theme-light-*` themes | text | global + light themes | 26 |
+| Text secondary | `#506a97` | `--color-text-secondary` on `:root`, `.theme-white`, `.theme-light-bright-blue`, `.theme-light-forest`, `.theme-light-grey`, `.theme-light-aubergine` | secondary text | global + light themes | 9 |
+| Link | `#135ee2` | `--color-link` on `:root`, `.theme-white`, `.theme-light-bright-blue`, `.theme-light-forest`, `.theme-light-grey`, `.theme-light-aubergine` | link | global + light themes | 9 |
+| Link disabled | `#a3b5c9` | `--color-link-disabled` on `:root`, `.theme-white`, `.theme-light-*` themes | disabled link | global + light themes | 20 |
+| Border | `#7d97b3` | `--color-border` on `:root`, `.theme-white` | border | global + white theme | 5 |
+| Separator | `#e4eaf0` | `--color-separator` on `:root`, `.theme-white` | separator | global + white theme | 5 |
+| Bullet | `#0078b4` | `--color-bullet` on `:root` | list bullet | global | 24 |
+| Red (brand/error) | `#ea0000` | `--color-red` on `:root` | accent/error | global | 4 |
+| Icon active / bright-blue theme bg | `#2870ed` | `--color-icon-active` on `:root`; `--color-background` on `.theme-bright-blue` | icon active, hero background | global + bright-blue theme | 24 |
+| Background (light grey) | `#f4f6fa` | `--color-background` on `.theme-light-grey`, `.inverted-colors` groups, `[data-widget='AemBranches'] .csas-bg-fullwidth--*`, `.inlet-wrapp .backlink` | section background | light-grey theme | 14 |
+| Aubergine background | `#721c7a` | `--color-background` on `.theme-aubergine`, `.alert--auto-translation` | section background | aubergine theme | 5 |
+| Aubergine bg RGB | `114,28,122` | `--color-background-rgb` on `.theme-aubergine` | overlay/alpha derivation | aubergine theme | — |
+| Indigo background | `#2f2d91` | `--color-background` on `.theme-indigo`, `.alert--auto-translation` | section background | indigo theme | 5 |
+| Bright-blue bg RGB | `40,112,237` | `--color-background-rgb` on `.theme-bright-blue` | derivation | bright-blue theme | — |
+| Light bright-blue background | `#e5eefd` | `--color-background` on `.theme-light-bright-blue` | section background | light bright-blue theme | — |
+| Light bright-blue bg RGB | `229,238,253` | `--color-background-rgb` on `.theme-light-bright-blue` | derivation | — | — |
+| Light forest background | `#e6f3ef` | `--color-background` on `.theme-light-forest` | section background | light forest theme | — |
+| Light forest bg RGB | `230,243,239` | `--color-background-rgb` on `.theme-light-forest` | derivation | — | — |
+| Teal background | `#02a3a4` | `--color-background` on `.theme-teal` | section background | teal theme | — |
+| Teal bg RGB | `2,163,164` | `--color-background-rgb` on `.theme-teal` | derivation | — | — |
+| Teal border/separator | `#02a3a4` | `--color-border`, `--color-separator` on `.theme-light-teal` | border/separator | light teal theme | — |
+| Dark teal background | `#036a6d` | `--color-background` on `.theme-dark-teal` | section background | dark teal theme | — |
+| Dark teal bg RGB | `3,106,109` | `--color-background-rgb` on `.theme-dark-teal` | derivation | — | — |
+| Light teal background | `#65cdcf` | `--color-background` on `.theme-light-teal` | section background | light teal theme | — |
+| Light teal bg RGB | `101,205,207` | `--color-background-rgb` on `.theme-light-teal` | derivation | — | — |
+| Light teal link | `#2909ac` | `--color-link` on `.theme-light-teal` | link | light teal theme | — |
+| Light teal link disabled | `rgba(41, 9, 172, 0.35)` | `--color-link-disabled` on `.theme-light-teal` | disabled link | — | — |
+| Light stone background | `#7598ab` | `--color-background` on `.theme-light-stone` | section background | light stone theme | — |
+| Light stone bg RGB | `117,152,171` | `--color-background-rgb` on `.theme-light-stone` | derivation | — | — |
+| Light stone link | `#000000` | `--color-link` on `.theme-light-stone` (also `.theme-teal`) | link | light stone / teal | 27 (incl. icon paths) |
+| Light stone border/separator | `#245375` | `--color-border`, `--color-separator` on `.theme-light-stone` | border/separator | light stone theme | — |
+| Light apple background | `#6cd99d` | `--color-background` on `.theme-light-apple` | section background | light apple theme | — |
+| Light apple bg RGB | `108,217,157` | `--color-background-rgb` on `.theme-light-apple` | derivation | — | — |
+| White headline/text/link/border on colored themes | `#ffffff` | `--color-headline/-text/-link/-border` on `.theme-aubergine`, `.theme-bright-blue`, `.theme-teal`, `.theme-dark-teal` | inverted foreground | colored themes | — |
+| Colored-theme disabled link | `rgba(255, 255, 255, 0.5)` | `--color-link-disabled` on `.theme-aubergine`, `-bright-blue`, `-teal`, `-dark-teal` (+
+`--color-separator` appears as `rgba(255,255,255,0.5)` on `.theme-teal`, `.theme-dark-teal`) | disabled link / separator | colored themes | 28 |
+| Colored-theme separator | `rgba(255, 255, 255, 0.2)` | `--color-separator` on `.theme-aubergine`, `.theme-bright-blue` (also `.theme-forest`, `.theme-stone`, `.theme-indigo`, `.theme-dark-aubergine`) | separator | colored themes | 9 |
+| Teal black link | `#000000` | `--color-link` on `.theme-teal` | link | teal theme | 27 |
+| Teal transparent disabled | `rgba(0, 0, 0, 0.35)` | `--color-link-disabled` on `.theme-teal`, `.theme-light-stone` | disabled link | — | — |
+| Teal/dark-teal translucent border | `rgba(255, 255, 255, 0.5)` | `--color-border`, `--color-separator` on `.theme-teal`, `.theme-dark-teal` | border/separator | — | — |
+| Light-theme border | `#5c7999` | `--color-border` on `.theme-light-bright-blue`, `.theme-light-forest` (also `.theme-light-grey`, `.theme-light-aubergine`) | border | light themes | 10 |
+| Light-theme separator | `rgba(0, 0, 0, 0.1)` | `--color-separator` on `.theme-light-bright-blue`, `.theme-light-forest` (also light grey/aubergine) | separator | light themes | 6 |
+| Background RGB (white) | `255,255,255` | `--color-background-rgb` on `:root`, `.theme-white` | derivation | global | — |
+| Focus outline color | `#0b1f42` | `--outline-focus-visible` on `:root` | focus | global | — |
+| Focus ring | `0 0 0 0.25rem white` | `--box-shadow-focus-visible` on `:focus-visible` | focus ring | global | 4 |
+| Button primary hover surface | `#064ea1` | `--color-themed-surface-hover-primary` | button hover bg | default-colors/light themes | 8 |
+| Hero white text | `#fff` | `--color-text` on `.superhero-dtahsd` | text | dark hero | — |
+| Hero disabled link | `rgba(255, 255, 255, 0.35)` | `--color-link-disabled` on `.superhero-dtahsd` | disabled link | dark hero | — |
+| Additional info text | `#ffffff` | `--color-text` on `.additional-info__inner` | top-bar text | inverted bar | — |
+| Cookie alert bg | `#d1ebfe` | `--color-background` on `.alert--cookie` | alert surface | cookie alert | 4 |
+| Cookie alert headline/text | `#0b1f42` | `--color-headline`/`--color-text` on `.alert--cookie`, `.alert--error` | alert text | alerts | — |
+| Cookie alert action | `#199cf9` | `--color-btn-unstyled` on `.alert--cookie` | alert button | cookie alert | 4 |
+| Error alert bg | `#fad3d3` | `--color-background` on `.alert--error` | alert surface | error alert | — |
+| Error alert action | `#e72222` | `--color-btn-unstyled` on `.alert--error` | alert button | error alert | — |
+| Inlet primary navy | `#00497b` | `::selection`, `.inlet-wrapp [class*=csas-tooltip--]`, `.csas-tooltip--top/:before`, right `:before` | selection/tooltip bg | inlet widgets | 71 |
+| Inlet light blue | `#40a3d5` | `.inlet-wrapp .csas-selectbox` states, `input[type=checkbox]:checked+label`, `.ui-select-container .btn-default:focus` | widget bg/active | inlet | 67 |
+| Inlet error red | `#d0021b` | `.csas-tooltip.csas-exclamation-mark`, `.csas-selectbox.csas-error`, `.csas-error-message` | widget error | inlet | 56 |
+| Inlet stripe bg | `#f6fbfd` | `table.cs-table-cepo tbody td:nth-child(odd)`, `.editor-content table.cs-table-mzf` cols, `.csas-click--add` | table stripe | inlet | 34 |
+| Inlet dark grey text | `#303a45` | `.csas-selectbox`, `label`, `table.cs-table-mzf tbody td`, `.csas-blind__login` | widget text | inlet | 33 |
+| Inlet light-blue bg | `#dff2fd` | `.csas-overlay-popup-inner-light-b`, `.csas-blind`, `.csas-text-medium-blue`, `.csas-bg-medium-blue` | widget bg | inlet | 29 |
+| Inlet disabled border | `#ccd7e1` | `.c-geyser`, `.csas-calc-controls[disabled]`, `.csas-selectbox.csas-disabled` | widget disabled border | inlet | 28 |
+| Inlet light blue 2 | `#bde4f9` | `.csas-tooltip`, range slider bar, `.csas-results-section`, `.csas-overlay-popup-inner-blue` | widget bg | inlet | 15 |
+| Inlet placeholder grey | `#aabacc` | `.csas-selectbox::placeholder`, input placeholders, `.c-casper` | placeholder | inlet | 24 |
+| Inlet muted grey | `#90a0b2` | widget misc: `i.fa-times`, range bubbles, opening hours | widget muted | inlet | 16 |
+| Inlet input border | `#90a0b2` (as `#90a0b2`) | input component `border: 1px solid #90a0b2` | input border | inlet inputs | — |
+| Inlet deep navy | `#063768` | `.csas-selectbox .csas-selected`, `.ui-select-container .btn-default`, `.csas-calc-input` | widget text | inlet | 9 |
+| Inlet dark blue | `#0c63a5` | `.csas-reserve-name-day`, `.csas-oh-day.csas-oh-today` | widget text | inlet | 6 |
+| Inlet grey text | `#7e8ea3` | `.csas-text--grey`, `.csas-reserved-interval`, `.csas-callbox span` | widget muted | inlet | 10 |
+| Inlet disabled beige | `#e9eff4` | `.csas-selectbox.csas-disabled`, `ul[role=tablist].csas-disabled` | widget disabled bg | inlet | 9 |
+| Inlet reserved bg | `#e0e8f0` | `.csas-reserved-interval`, `.csas-day-arrow` | widget bg | inlet | 6 |
+| Inlet scrollbar thumb | `#dfe8f0` | `textarea::-webkit-scrollbar-thumb`, option hover, reservation popup | scrollbar | inlet | 5 |
+| Inlet tag bg | `#e6f2f6` | `.csas-branch-office:before`, `[class*=csas-tag]`, `[data-widget=AemExchangeRates]` table | tag bg | inlet | 5 |
+| Inlet disabled overlay | `rgba(223,232,240,.7)` | `[disabled]` inputs, `.csas-click[disabled]` | widget disabled overlay | inlet | 6 |
+| Inlet red accent | `#ff6130` | `.csas-click--red`, `#btn-dropdown-wrapper ul li a`, red selectbox options | widget accent | inlet | 9 |
+| Themed shadow | `rgba(11, 31, 66, 0.48)` | `--color-themed-shadow-primary` across `.default-colors`/`.inverted-colors` theme groups | button shadows | themed buttons | 5 |
+| Transparent primary-alt border | `rgba(0, 0, 0, 0)` | `--color-themed-border-primary-alt` across theme groups | button border | buttons | 12 |
+| Blog dark-blue headline | `#1a3f63` | `#cs-blog-article-content .text-image h2`, `h4 a`, nav `h3 a` | blog headline | blog | 9 |
+| Blog hover blue | `#086291` | `.no-touchevents` hover states on blog links/cards | link hover | blog | 7 |
+| Smart banner teal | `#42b6c9` | `.smart-banner-active .smartbanner__button-text` | smart banner accent | smart banner | 8 |
+| Smart banner grey | `#eeeeee` | `.smartbanner__close:active`, `.animated-background`, blog hover borders | misc | blog/banner | 9 |
+| Smart banner grey | `#aaaaaa` | `.smartbanner__button:active`, blog social hover | misc | blog/banner | 6 |
+| Footer bg blue | `#bce4fa` | component footer `background-color` (header variants) | footer/header bg | footer/header | — |
+| Footer grey text | `#58646f` | footer `color` | footer text | footer | — |
+| Card red accent | `#e30613` | card component `color` (bold card text) | card accent | cards | — |
+| Card translucent surface | `rgba(255, 255, 255, 0.8)` | card `background` | card bg | cards | — |
+
+**Text-decoration tokens (category color):** `--text-decoration-link: none` (`:root`), `--text-decoration-hover-link: none` (`.link--disabled`), `--text-decoration-thickness: 0.125rem` with `--text-decoration-link: var(--text-decoration-hover-link, underline)` on link hover (≥768px), `--font-weight-link: 600`.
+
+---
+
+## 3. Typography & Complete Type Scale
+
+**Font families (all extracted, verbatim):**
+
+| Family | Source | Weights | Roles |
+|---|---|---|---|
+| `Inter` (stack: `Inter,sans-serif`) | font-face | 300, 400, 600, 700 | `--font-family-default` on `body` — the entire site typography |
+| `icons` | font-face | 400 | `.icon` glyph font |
+| `icomoon` | font-face | 400 | `.inlet-wrapp` overlays |
+| `icomoon!important` | css-rule | — | `.inlet-wrapp [class*=" csas-ic…"]` icon overrides |
+| `FontAwesome` | css-rule | — | `.cs-tip:before` |
+| `Open Sans` | css-rule | — | `.inlet-wrapp` `[class*=csas-tool…]`, tooltips, `.smart-banner-active div.smart…` |
+| `Helvetica Neue` | css-rule | — | `.smart-banner-active .smartban…`, `.inlet-wrapp .tooltip` |
+| `Helvetica` | css-rule | — | inlet tooltips |
+| `Arial` | css-rule | — | smart banner, inlet tooltips |
+| `ArialRoundedMTBold` | css-rule | — | smart banner |
+| `sans-serif!important` | css-rule | — | `.inlet-wrapp .tooltip` |
+| `monospace,monospace` | css-rule | — | `code` |
+
+**Font-size/weight custom properties:** `--font-size-seo-text: 1rem` (`:root`; overridden to `1.125rem` in `.twissr-ykkxvt`, `.twissr-1hb87mf`); `--font-weight-link: 600`; `--font-weight-bold: 600`; `--font-weight-button: 700` (`.btn--primary`); button sizes: `--font-size: 1.1875rem` (`.btn--primary`), `1rem` (`.btn--primary-alt`, `.btn--secondary`), `0.875rem` (`.alert__btn`); list/counter sizes: `1rem`, `1.125rem` (`--font-size-list`), `0.875rem` (`--font-size-counter`).
+
+**Type Scale table:**
+
+| Selector / Element | Font Size | Weight | Line Height | Letter Spacing | Font Family |
+|---|---|---|---|---|---|
+| `body` | `1rem` | `400` | `1.5` | — | `var(--font-family-default)` (Inter, sans-serif) |
+| `h1` | `2.8rem` | — | — | — | Inter |
+| `h2` | `2.5rem` | — | — | — | Inter |
+| `h3` | `1.8rem` | — | — | — | Inter |
+| `h5` | `1rem` | `700` | — | — | Inter |
+| `h6` | `1rem` | `400` | — | — | Inter |
+| `small` | `80%` | — | — | — | Inter |
+| `code` | `1em` | — | — | — | `monospace,monospace` |
+| `h3` letters (component-scoped) | — | — | — | `--letter-spacing-h3-mobile: 0`, `--letter-spacing-h3-desktop: 0` (`.bcssr-3m5idc`) | Inter |
+| Btn primary | `1.1875rem` | `700` | — | — | Inter |
+| Btn primary-alt / secondary | `1rem` | `600` (fallback `--font-weight-button,600`) | — | — | Inter |
+| Alert button | `0.875rem` | — | — | — | Inter |
+| SEO text (editor content) | `1.125rem` (root `1rem`) | — | — | — | Inter |
+| Desktop header (legacy rule) | `12px` | `600` | — | — | Inter |
+| Inlet inputs | `15px` | `400` | — | — | Open Sans-stack context |
+
+**Heading margin tokens:** root `--margin-h1-supersize: 1rem 0`, `--margin-h1: 1rem 0`, `--margin-h2/h3/h4: 0.5rem 0`, `--margin-h5: 1.625rem 0`, `--margin-h6: 1.625rem 0 3.25rem`; at ≥62rem: `--margin-h1-supersize/h1/h2/h3/h4: 1.625rem 0 2.25rem`. Component overrides: `.twissr-19ocd2q`/`.twissr-k5fnma`: `--margin-h1: 0 0 2.25rem`, `--margin-h2: 2rem 0`, `--margin-h3: 1.5rem 0 0.9375rem`, `--margin-h4: 0.5625rem 0 0.75rem`. `.xxmttiw` paragraph `--margin-paragraph: 0 0 1.5rem`; `.xek1pvq` `--margin-h2: 0 0 1.5rem`; `.xhy8kcr` `--margin-h4: 0 0 .5rem`; `.superhero-kip5uv` paragraph `--margin-paragraph: 0.5rem auto 0`; `.superhero-ojxybv` paragraph `0`; `.additional-info__inner` paragraph `0`.
+
+---
+
+## 4. Spacing, Container Widths & Breakpoints
+
+**Spacing custom properties (all, verbatim):**
+`--spacing-s005: 0.25rem`, `--spacing-s01: 0.5rem`, `--spacing-s015: 0.75rem`, `--spacing-s02: 1rem`, `--spacing-s025: 1.5rem`, `--spacing-s03: 2rem`, `--spacing-s035: 2.5rem`, `--spacing-s04: 3rem`, `--spacing-s05: 4rem`, `--spacing-s06: 5.5rem`, `--spacing-s07: 7.5rem`, `--spacing-s08: 11rem`.
+
+**Extracted spacing values (padding/gap occurrences, verbatim):**
+padding `0` (266×), `0!important` (15×), `1.5rem` (14×), `2rem` (13×), `1rem` (12×), `4rem` (12×), `5.5rem` (12×), `7.5rem` (12×), `15px` (12×), `0 .625rem` (8×), `0 7.5px` (6×), `30px 15px` (6×), `0 var(--spacing-s02)` (4×), `15px 0` (4×), `0 15px` (4×), `8px 0` (4×), `20px 0` (4×), `40px 15px` (5×); gap `2rem` (5×), `0.75rem` (4×).
+
+**Header/structural spacing tokens:**
+- `--header-height`: `6.3125rem` (body) → `9.8125rem` (≥576px) → `10.9375rem` (≥1024px); `--header-position: absolute` (≥768px, fallback `relative`); `--first-component-padding-top: var(--header-height)` (global + `-desktop` ≥768px + `-mobile` ≤767px).
+- `--max-width-alert: 86.25rem`; `--width-icon-alert: 1.25rem`; `--padding-btn` default `0.375rem 1rem`; `.alert__btn --padding-btn: 0 0.625rem`; `--width-glyph-icon: var(--font-size)` (`.btn`); `--max-width-qr-code: 12.5rem`; `--width-image: 12.5rem`; `--width-slide: calc(100vw - 4rem)`.
+- Spacer system (see Section 1): small/medium/large at 2.25rem base / 4.5rem desktop with ÷2, ×1, ×1.5 multipliers.
+
+**Container widths (verbatim):**
+- `var(--max-width-wrapper, 75rem)` — `.columns-wrapper`, `.link-component`
+- `62.5rem` — `.wrapper--md`
+- `51.875rem` — `.wrapper--sm`
+- `48.125rem` — `.wrapper--xs`
+- `75rem` — `.mw-max`, `.editor-content table`, `.section--content-width`
+- `var(--max-width-alert)` (86.25rem) — `.additional-info__inner`, `.alert__inner`
+- `var(--flex-basis-grid)` — `.gem-grid-dynamic > *`
+- `2.5rem` — `.section__container.section--top`
+
+**Breakpoints (verbatim, all):** `min-width:480px`, `min-width:576px`, `min-width:768px`, `min-width:62rem` (992px), `min-width:992px`, `min-width:1024px`, `min-width:1440px`, `max-width:767px`, `max-width:1200px` (plus whitespace variants `min-width: 576px`, `min-width: 768px`, `min-width: 1024px`). Key switching points: 576px header growth, 768px header absolute + spacer doubling + link underline hover, 1024px desktop/mobile header swap, 62rem desktop heading margins.
+
+**Density:** vertical banding is substantial — utility section padding of 3–7.5rem (`s04`–`s07`), inter-component spacers of 2.25/4.5rem, inner card padding 25px 0 and grid gaps of 0.75rem–2rem. Max content column is 75rem (1200px), with step-down wrappers at 62.5 / 51.875 / 48.125rem.
+
+---
+
+## 5. Border Radii, Borders & Elevation
+
+**Radii (all, verbatim):**
+
+| Value | Elements / Context | Occurrences |
+|---|---|---|
+| `var(--border-radius: 0.5rem)` (root) `.br-a` `.5rem`-family | global default (`:root --border-radius: 0.5rem`); `.bcssr-qfahjl`, `div#desktop article`, `.xujip75`, `.x1nn6uy5::before`, `.goto-top` | 5 |
+| `8rem` (pill) | `.btn` | 4 |
+| `0.25rem` | `.br-a`, `.goto-top` | 5 |
+| `var(--border-radius-focus-visible,.5rem)` | `:focus-visible` | 4 |
+| `4px` | `.inlet-wrapp .dropdown-menu`, `.form__checkbox input[type=checkbox]`, `.csas-click`, `.uib-datepicker-popup table`, `.csas-calc-loan` | 43 |
+| `5px` | `.csas-selectbox`, `input[type=file].csas-error`, `.csas-calc-input`, `.csas-pension`, `.csas-exchange-rates` | 14 |
+| `50%` (circle) | `.br-a-50`, `.editor-content ul li:before`, `ol li:after`, `.social-list a` | 9 |
+| `0 0 4px 4px` | `.ui-select-container .ui-se…`, `.csas-cta-section`, `.csas-good-news-everyone`, `.csas-overlay` panels, tablist dropdowns | 9 |
+| `12px` | `[data-widget='RAemCallme'] .inlet-wrapp`, `#cs-col-blue .col`, `#cs-col-white .col`, `#cs-blue-col .col`, `#cs-col-white-twi .textWithImage` | 8 |
+| `10px` | `textarea::-webkit-scrollbar`, `.csas-option-wrapper`, `.ui-select-container`, `.csas-filter-switch span`, `.csas-reservation-popup-wra…` | 7 |
+| `3px` | `.csas-branch-office-product`, `#nabidka-ucet-*` offer blocks, blog link containers | 7 |
+| `0 0 5px 5px` | `.csas-option-wrapper`, `.csas-whisperer-results`, blog textWithImage | 5 |
+| `0 4px 0 0` (top-only) | `table.cs-table-cepo thead th:last-child`, `.csas-results-section`, `[data-widget=AemExchangeRates] table` | 5 |
+| `4px 4px 0 0` (bottom-only) | `.csas-calc-loan .csas-calc-…`, `.csas-mzf-section`, tablist first tabs, `.csas-repay-calc` | 5 |
+| `.875rem` | `.smartbanner__close` | 4 |
+| `.625rem` | `.smartbanner__icon` | 4 |
+
+**Borders:**
+- `.btn`: `border: .125rem solid var(--color-border)`; `.btn--unstyled` `--border-btn-unstyled: none`; `.btn--unstyled-with-border` `1px solid transparent`.
+- Inlet inputs: `border: 1px solid #90a0b2`; disabled borders `#ccd7e1`, overlays `rgba(223,232,240,.7)`.
+- Link hover: `text-decoration underline` with `--text-decoration-thickness: 0.125rem` (≥768px only).
+- Separators use `--color-separator` (`#e4eaf0` on light themes).
+- Card component: `border: 0`, footer/header: `border: 0`.
+
+**Elevation / shadows (all, verbatim):**
+
+| Value | Variable / Selector | Occurrences |
+|---|---|---|
+| `0 0 0 0.25rem white` | `--box-shadow-focus-visible` on `:focus-visible` | 4 |
+| `var(--box-shadow-focus-visible)` | `:focus-visible` | 4 |
+| `0 .25rem .75rem -.25rem var(--color-themed-shadow-primary)` | `.btn--primary:hover` | 4 |
+| `0 .25rem .25rem -.25rem var(--color-themed-shadow-primary)` | `.btn--primary:active` | 4 |
+| `0 .25rem .75rem -.25rem var(--color-themed-shadow-primary-alt)` | `.btn--primary-alt:hover` | 4 |
+| `0 .25rem .25rem -.25rem var(--color-themed-shadow-primary-alt)` | `.btn--primary-alt:active` | 4 |
+| `0 .25rem .75rem -.25rem var(--color-themed-shadow-secondary)` | `.btn--secondary:hover` | 4 |
+| `0 .25rem .25rem -.25rem var(--color-themed-shadow-secondary)` | `.btn--secondary:active` | 4 |
+| `none !important` | `input`, `.csas-click--red`, `.csas-click--aem`, `[data-widget='AemBranches'] .inlet-wrapp`, `.csas-input-number input` | 15 |
+| `inset 0 4px 0 #88b131` | `.smart-banner-active .smartbanner` | 4 |
+| Card shadow (component rule) | `rgba(11, 31, 66, 0.04) 0px 1px 1px, rgba(11, 31, 66, 0.1) 0px 2px 8px` on `div#desktop article` | — |
+
+Shadow color derivation: `--color-themed-shadow-primary: rgba(11, 31, 66, 0.48)`. Otherwise the system is flat: buttons default to `box-shadow: none`; state elevation appears only on hover/active.
+
+---
+
+## 6. Exact Component Specifications (1:1 Reconstruction)
+
+**Top Navigation / Header**
+- DOM: `header.section__header` with `.header--desktop` and `.header--mobile` variants, `.background-masker.header-bottom/.header-left/.subheader-left/.subheader-bottom`.
+- Desktop header: `height: var(--HEADER-HEIGHT)` (responsive: 6.3125rem → 9.8125rem ≥576px → 10.9375rem ≥1024px, via `--header-height` on body); `background-color: #bce4fa`; `font-size: 12px`; `font-weight: 600`; `color: #777`; `padding: 3px 20px`; `border: 0`; `border-radius: 0`; `box-shadow: none`; `background: 0 0`.
+- Display switching: `.header--desktop { --header-display: none }` → `block` at `min-width:1024px` and in `@media print`; `.header--mobile { --header-mobile-display: block }` → `none` at `min-width:1024px`; `--header-position: absolute` (≥768px) with `relative` fallback; forced variants via `.nav-pattern__mobile-only`, `.nav-pattern__switch-to-mobile-active`.
+- Top strip `.additional-info`: `display: flex` (`--additional-info-display: flex`), hidden when `.mobile-header--prevent-scroll` OR small screens; white text via `--color-text: #ffffff`; content in `.additional-info__inner` capped at `var(--max-width-alert)` = 86.25rem; paragraphs margin 0.
+- First page section: `padding-top: var(--header-height)` via `.first-component-padding-top-var(-desktop|-mobile)`.
+- Skiplinks: `a.skiplinks__item` on `#ffffff` surface.
+
+**Primary & Secondary Buttons**
+- `.btn` base: `border: .125rem solid var(--color-border)`; `border-radius: 8rem` (full pill); `padding: var(--padding-btn, .375rem 1rem)`; `font-weight: var(--font-weight-button, 600)` (primary resolves to 700); `box-shadow: none`; `height: auto`; `background: 0 0`; `--width-glyph-icon: var(--font-size)`; icon-to-text rhythm measured by em.
+- `.btn--primary`: `--color-surface: var(--color-themed-surface-primary)`; `--color-text: var(--color-themed-text-primary)`; `--color-border: var(--color-themed-border-primary)`; `--font-size: 1.1875rem`; `--font-weight-button: 700`. Hover: surface `--color-themed-surface-hover-primary` (`#064ea1` in default-colors) + border swap + `box-shadow: 0 .25rem .75rem -.25rem var(--color-themed-shadow-primary)`. Active: pressed surface `var(--color-themed-surface-pressed-primary)` + `box-shadow: 0 .25rem .25rem -.25rem var(--color-themed-shadow-primary)`. Disabled / `[data-disabled]`: surface `var(--color-themed-surface-disabled-primary)`, text `var(--color-themed-text-disabled-primary)`, border `var(--color-themed-border-disabled-primary)`.
+- `.btn--primary-alt`: surface `var(--color-themed-surface-primary-alt)` (border `rgba(0,0,0,0)`), hover/pressed/disabled via `-alt` themed tokens, `--font-size: 1rem`, shadows as above with `-primary-alt`.
+- `.btn--secondary`: surface `var(--color-themed-surface-secondary)`, text `var(--color-themed-text-secondary)`, border `var(--color-themed-border-secondary)`, `--font-size: 1rem`; hover/pressed shadows use `--color-themed-shadow-secondary`; disabled tokens as above.
+- `.btn--unstyled`: `--border-btn-unstyled: none`; `.btn--unstyled-with-border`: `1px solid transparent`; `.btn--unstyled-icon:disabled` color `var(--color-link-disabled)`.
+- Alert button `.alert__btn`: `--font-size: 0.875rem`; `--padding-btn: 0 0.625rem`.
+- Observed classes from DOM: `a.btn.btn--primary.mw-full`, `a.btn.btn--primary-alt`, `a.btn--secondary`.
+
+**Inputs / Selects (inlet widget namespace)**
+- `.inlet-wrapp .csas-selectbox` and `input`: `font-size: 15px`; `font-weight: 400`; `height: 40px`; `border: 1px solid #90a0b2`; `border-radius: 5px`; `background-color: #fff`; `padding: 8.75px 32px 8.75px 16px`; `box-shadow: none !important`; placeholders `color: #aabacc` (`::-webkit-input-placeholder`, `::-moz-placeholder`, `:-ms-input-placeholder`, `::placeholder`).
+- Checked/selectbox background: `background: #fff url(../img/ico_check.svg) calc(100% - 12px) center no-repeat`; color `#40a3d5` active variants; selected text `#063768`; label text `#303a45`.
+- Disabled: background `#e9eff4` / `rgba(223,232,240,.7)` overlays; borders `#ccd7e1`.
+- Error: borders/messages `#d0021b`.
+- `.form__checkbox input[type=checkbox]`: 4px radius, checked accent `#40a3d5`.
+
+**Cards / Articles**
+- `div#desktop article` (utility mix: `theme theme-white cur-p bcssr-qfahjl e1q9ev553`): `border-radius: var(--border-radius)` (0.5rem); `box-shadow: rgba(11, 31, 66, 0.04) 0px 1px 1px, rgba(11, 31, 66, 0.1) 0px 2px 8px`; `background: rgba(255, 255, 255, 0.8)`; `border: 0`; `padding: 25px 0`; `height: 100%`; `--width-image: 12.5rem`.
+- Card heading: `font-size: 1.125rem`; utilities `fw-sb`, `text-ellipsis`, `text-ellipsis-multiline`; paddings `p-l-md p-r-md` / `p-l-msm p-r-msm p-t-md p-b-md` variants; grid via `.gem-grid` with `gap 0.75rem–2rem`.
+- Red accent text `#e30613` for emphasized card value text.
+
+**Footer**
+- `background-color: #bce4fa` (light blue); `height: 225px`; `color: #58646f`; `border: 0`; content width 75rem; `.inlet-wrapp .csas-blind .csas-blind__footer` anchors pattern; `#cs-blog-footer .text-image figure img` variant.
+
+**Other verified components:**
+- Cookie alert: surface `#d1ebfe`, text/headline `#0b1f42`, action `#199cf9`, radius var, max width 86.25rem; error alert surface `#fad3d3`, action `#e72222`.
+- Links `.link`: no underline by default (`--text-decoration-link: none`); on ≥768px hover, `underline` with `--text-decoration-thickness: 0.125rem`; `.link--disabled` disables hover underline, color `var(--color-link-disabled)`.
+- Cards list linking: `.bcssr-o1x9g` `--display-link: inline-flex`.
+- Long-form editorial SEO sections (`.twissr-*`): `--overflow-editor-content: visible`, `--font-size-seo-text: 1.125rem`.
+
+---
+
+## 7. Strict 1:1 Implementation Rules (Do's & Don'ts)
+
+**Do's**
+
+1. **Use the exact font stack:** everything renders in `var(--font-family-default) = Inter, sans-serif`; body `font-size: 1rem; line-height: 1.5`; headings `h1: 2.8rem; h2: 2.5rem; h3: 1.8rem; h5: 1rem 700; h6: 1rem 400`. Do not substitute Inter ever.
+2. **Implement the adaptive theme-variable contract:** re-declare the exact 9 semantic tokens (`--color-background`, `--color-background-rgb`, `--color-headline`, `--color-text`, `--color-text-secondary`, `--color-link`, `--color-link-disabled`, `--color-border`, `--color-separator`) verbatim under the same theme class names (`theme-white`, `theme-light-grey`, `theme-light-bright-blue`, `theme-light-teal`, `theme-teal`, `theme-ed`, etc.). `theme-bright-blue` background is `#2870ed`, `theme-aubergine` is `#721c7a`, etc.
+3. **Build dual headers:** `.header--mobile` (`block` <1024px, `none` ≥1024px) and `.header--desktop` (`none` <1024px, `block` ≥1024px and print), header height `6.3125rem` → `9.8125rem` (≥576px) → `10.9375rem` (≥1024px) with `absolute` position ≥768px. Apply `padding-top: var(--header-height)` to the first section through `.first-component-padding-top-var(-desktop|-mobile)`.
+4. **Use the exact spacing scale:** `0.25/0.5/0.75/1/1.5/2/2.5/3/4/5.5/7.5/11rem` via `--spacing-s005`…`--spacing-s08`; spacer utilities in terms of `2.25rem` (≤767px) / `4.5rem` (≥768px) with ÷2, ×1, ×1.5 multipliers as documented; containers at `75rem` (primary), `62.5rem`, `51.875rem`, `48.125rem`, alert width `86.25rem`.
+5. **Reproduce focus per spec:** `:focus-visible` uses `--box-shadow-focus-visible: 0 0 0 0.25rem white` with radius `0.5rem` (`--border-radius-focus-visible,.5rem`) and outline `#0b1f42`, in a high-AX way.
+6. **Pill buttons with thematic surface triple:** `.btn` `border .125rem solid var(--color-border)`, `border-radius: 8rem`, padding `0.375rem 1rem`; primary font-size `1.1875rem`, weight `700`, other types `1rem`; hover shadow `0 .25rem .75rem -.25rem var(--color-themed-shadow-primary)` (`rgba(11, 31, 66, 0.48)` derived), active shadow squeezed to `0 .25rem .25rem -.25rem`.
+7. **Use the exact per-component radii:** `0.5rem` for cards / links / global focus, `8rem` for pills, `3px`/`4px`/`5px` for widget chrome, `0 0 4px 4px` for dropdown bottoms, `50%` for bullets/socials, and `0 4px 0 0` for table headers — border-radius style must match table orientation.
+8. **Match colors by token, not by eye:** card surface `rgba(255,255,255,0.8)`, card shadow both queried with `rgba(11, 31, 66, 0.04/0.1)`, `-webkit-user-select: none`, etc., exactly as extracted; theme-color meta tag = `#062e49`.
+9. **Respect heading margins across the single breakpoint:** `--margin-h1-supersize/h1/h2/h3/h4: 1rem/0.5rem` below 62rem and `1.625rem 0 2.25rem` at ≥62rem; `h5: 1.625rem 0`; `h6: 1.625rem 0 3.25rem`; the `.twissr-*` overrides exactly as listed.
+10. **Respect link behavior:** no underline by default; on ≥768px hover, `text-decoration: underline` with `text-decoration-thickness: 0.125rem`; weight `600` via `--font-weight-link`.
+
+**Don'ts**
+
+1. **Never rename or approximate color variables.** Use existing hex values verbatim — `#0b1f42`, `#303030`, `#506a97`, `#135ee2`, `#a3b5c9`, `#7d97b3`, `#e4eaf0`, `#0078b4`, `#ea0000`, `#2870ed`, `#00497b` (inlet), `#40a3d5`, `#063768`, `#aabacc`, `#bde4f9`, `#d1ebfe`, `#fad3d3`, and every recorded theme background. Do not alter `rgba()` opacity values.
+2. **Never redesign link colors on colored themes.** When a user context has `.theme-bright-blue` / `.theme-aubergine` / etc., `--color-link` is `#ffffff`, not `#135ee2`; the link token (and every other token) must come from the scoped theme, with a `--color-link-disabled` of `rgba(255,255,255,0.5)` instead of `#a3b5c9`.
+3. **Do not add box-shadows where the source declares none.** Buttons at rest have `box-shadow: none`; the standard for hover/active shadows is the two-value `.25rem .75rem -.25rem` / `.25rem .25rem -.25rem` pattern with themed shadow color; cards alone receive the `rgba(11, 31, 66, 0.04/0.1)` two-layer glow. No additional ambient shadows.
+4. **Do not invent breadcrumb spaces or radii.** Web most closely matches a 4px/5px inlet family, `.5rem` card/link family, and `8rem` pill family; do not use one global radius token everywhere.
+5. **Do not skip the dual-header structure**, do not merge or remove mobile wrapping (`--additional-info-display: none` under `.mobile-header--prevent-scroll`); do not replace the multi-breakpoint header height values with a single constant. Do not break the 576/768/992/1024px steps; do not invent utility shortcuts for spacing.
+6. **Do not change the class taxonomy.** `.gem-module*`, `.section__container`, `.header--mobile/desktop`, `.btn--primary/-alt`, `.btn--secondary`, `.btn--unstyled(-with-border/-icon/-link)`, `.link--icon`, `.link--disabled`, `.alert--cookie/-error`, `.spacer--*` etc. must be reproduced with identical semantics and content.
+7. **Do not add a second heading size or an unrelated font-family** (e.g., web typing at `#303030`, `12px`, `15px` — the verbatim sizes as extracted). Content-width tables must be `75rem`, alert width `86.25rem`, slide width `calc(100vw - 4rem)`.
+8. **Do not invent a "dark mode".** The site has no global switch; dark surfaces come only from scoped colored theme classes themselves.
+
+## 8. Agent-Ready Code Tokens (1:1 Parity with CSS & Tailwind)
+
+> Every token below is emitted verbatim from the crawled stylesheet extraction and matches the **CSS / Tailwind** export 1:1.
+
+### Original CSS Custom Properties (`:root` / `.dark`)
+
+```css
+:root {
+  --font-family-default: Inter,sans-serif;
+  --box-shadow-focus-visible: 0 0 0 0.25rem white;
+  --text-decoration-link: none;
+  --color-background: #ffffff;
+  --color-background-rgb: 255,255,255;
+  --color-headline: #0b1f42;
+  --color-text: #303030;
+  --color-text-secondary: #506a97;
+  --color-link: #135ee2;
+  --color-link-disabled: #a3b5c9;
+  --color-border: #7d97b3;
+  --color-separator: #e4eaf0;
+  --color-bullet: #0078b4;
+  --color-red: #ea0000;
+  --color-icon-active: #2870ed;
+  --outline-focus-visible: #0b1f42;
+  --margin-h1-supersize: 1rem 0;
+  --margin-h1: 1rem 0;
+  --margin-h2: 0.5rem 0;
+  --margin-h3: 0.5rem 0;
+  --margin-h4: 0.5rem 0;
+  --margin-h5: 1.625rem 0;
+  --margin-h6: 1.625rem 0 3.25rem;
+  --font-size-seo-text: 1rem;
+  --font-weight-link: 600;
+  --spacing-s005: 0.25rem;
+  --spacing-s01: 0.5rem;
+  --spacing-s015: 0.75rem;
+  --spacing-s02: 1rem;
+  --spacing-s025: 1.5rem;
+  --spacing-s03: 2rem;
+  --spacing-s035: 2.5rem;
+  --spacing-s04: 3rem;
+  --spacing-s05: 4rem;
+  --spacing-s06: 5.5rem;
+  --spacing-s07: 7.5rem;
+  --spacing-s08: 11rem;
+  --border-radius: 0.5rem;
+  --width-glyph-icon: var(--font-size);
+  --color-surface: var(--color-themed-surface-primary);
+  --font-size: 1.1875rem;
+  --font-weight-button: 700;
+  --border-btn-unstyled: none;
+  --color-btn-unstyled: var(--color-link-disabled);
+  --header-height: var(--header-height);
+  --header-position: var(--header-position, relative);
+  --header-display: none;
+  --additional-info-display: flex;
+  --margin-paragraph: 0;
+  --max-width-alert: 86.25rem;
+  --width-icon-alert: 1.25rem;
+  --padding-btn: 0 0.625rem;
+  --webkit-user-select: none;
+  --first-component-padding-top: var(--header-height);
+  --text-decoration-hover-link: none;
+  --padding-top-spacer: 0;
+  --padding-bottom-spacer: 0;
+  --header-mobile-display: block;
+  --text-decoration-thickness: 0.125rem;
+  --min-height-content-ready: var(--min-height-content-ready-desktop);
+  --z-index-ai-badge: 3;
+  --align-items-qr-code: flex-start;
+  --text-align-qr-code: left;
+  --max-width-qr-code: 12.5rem;
+  --width-image: 12.5rem;
+  --letter-spacing-h3-mobile: 0;
+  --letter-spacing-h3-desktop: 0;
+  --display-link: inline-flex;
+  --width-slide: calc(100vw - 4rem);
+  --scroll-snap-align-slide: center;
+  --overflow-editor-content: visible;
+  --extracted-color-text-2: #00497b;
+  --extracted-color-background-3: #40a3d5;
+  --extracted-color-text-4: #d0021b;
+  --extracted-color-background-6: #f6fbfd;
+  --extracted-color-text-7: #303a45;
+  --extracted-color-background-8: #dff2fd;
+  --extracted-color-border-9: #ccd7e1;
+  --extracted-color-text-13: #aabacc;
+  --extracted-color-text-17: #90a0b2;
+  --extracted-color-background-18: #bde4f9;
+  --color-themed-border-primary-alt: rgba(0, 0, 0, 0);
+  --extracted-color-text-22: #7e8ea3;
+  --extracted-color-text-25: #eee;
+  --extracted-color-text-27: #063768;
+  --extracted-color-background-28: #e9eff4;
+  --extracted-color-accent-29: #ff6130;
+  --extracted-color-text-30: #1a3f63;
+  --color-themed-surface-hover-primary: #064ea1;
+  --extracted-color-accent-32: #42b6c9;
+  --extracted-color-accent-33: #086291;
+  --extracted-color-accent-34: #aaa;
+  --extracted-color-background-36: rgba(223,232,240,.7);
+  --extracted-color-text-37: #0c63a5;
+  --extracted-color-background-38: #e0e8f0;
+  --color-themed-shadow-primary: rgba(11, 31, 66, 0.48);
+  --extracted-color-background-44: #dfe8f0;
+  --extracted-color-background-45: #e6f2f6;
+  --extracted-font-sans: 'icons', sans-serif;
+  --extracted-font-display: 'Inter', sans-serif;
+  --extracted-font-3: 'icomoon', sans-serif;
+  --extracted-font-4: '1.1875rem', sans-serif;
+  --extracted-font-5: '700', sans-serif;
+  --extracted-font-6: '1rem', sans-serif;
+  --extracted-font-7: '0.875rem', sans-serif;
+  --extracted-font-8: 'Helvetica Neue', sans-serif;
+  --extracted-font-9: 'ArialRoundedMTBold', sans-serif;
+  --extracted-font-10: 'Arial', sans-serif;
+  --extracted-font-11: '600', sans-serif;
+  --extracted-font-12: '1.125rem', sans-serif;
+  --extracted-font-13: 'Open Sans', sans-serif;
+  --extracted-font-14: 'Helvetica', sans-serif;
+  --extracted-font-15: 'sans-serif!important', sans-serif;
+  --extracted-font-16: 'icomoon!important', sans-serif;
+  --extracted-font-17: 'FontAwesome', sans-serif;
+  --extracted-radius-1: 4px;
+  --extracted-radius-2: 5px;
+  --extracted-radius-3: 50%;
+  --extracted-radius-4: 0 0 4px 4px;
+  --extracted-radius-5: 12px;
+  --extracted-radius-6: 10px;
+  --extracted-radius-7: 3px;
+  --extracted-radius-8: .25rem;
+  --extracted-radius-9: 0 0 5px 5px;
+  --extracted-radius-10: 0 4px 0 0;
+  --extracted-radius-11: 4px 4px 0 0;
+  --extracted-radius-12: var(--border-radius-focus-visible,.5rem);
+  --extracted-radius-13: 8rem;
+  --extracted-radius-14: .875rem;
+  --extracted-radius-15: .625rem;
+  --extracted-radius-16: var(--border-radius);
+  --extracted-shadow-1: none !important;
+  --extracted-shadow-3: var(--box-shadow-focus-visible);
+  --extracted-shadow-4: 0 .25rem .75rem -.25rem var(--color-themed-shadow-primary);
+  --extracted-shadow-5: 0 .25rem .25rem -.25rem var(--color-themed-shadow-primary);
+  --extracted-shadow-6: 0 .25rem .75rem -.25rem var(--color-themed-shadow-primary-alt);
+  --extracted-shadow-7: 0 .25rem .25rem -.25rem var(--color-themed-shadow-primary-alt);
+  --extracted-shadow-8: 0 .25rem .75rem -.25rem var(--color-themed-shadow-secondary);
+  --extracted-shadow-9: 0 .25rem .25rem -.25rem var(--color-themed-shadow-secondary);
+  --extracted-shadow-10: inset 0 4px 0 #88b131;
+  --extracted-space-padding-1: 0;
+  --extracted-space-padding-2: 0!important;
+  --extracted-space-padding-3: 1.5rem;
+  --extracted-space-padding-4: 2rem;
+  --extracted-space-padding-5: 1rem;
+  --extracted-space-padding-6: 4rem;
+  --extracted-space-padding-7: 5.5rem;
+  --extracted-space-padding-8: 7.5rem;
+  --extracted-space-padding-9: 15px;
+  --extracted-space-padding-10: 0 .625rem;
+  --extracted-space-padding-11: 0 7.5px;
+  --extracted-space-padding-12: 30px 15px;
+  --extracted-space-gap-13: 2rem;
+  --extracted-space-padding-14: 40px 15px;
+  --extracted-space-padding-15: 0 var(--spacing-s02);
+  --extracted-space-gap-16: 0.75rem;
+  --extracted-space-padding-17: 15px 0;
+  --extracted-space-padding-18: 0 15px;
+  --extracted-space-padding-19: 8px 0;
+  --extracted-space-padding-20: 20px 0;
+}
+```
+
+### Tailwind CSS v4 (`@theme`)
+
+```css
+@theme {
+  --color-background: #ffffff;
+  --color-text-2: #00497b;
+  --color-background-3: #40a3d5;
+  --color-text-4: #d0021b;
+  --color-headline: #0b1f42;
+  --color-background-6: #f6fbfd;
+  --color-text-7: #303a45;
+  --color-background-8: #dff2fd;
+  --color-border-9: #ccd7e1;
+  --color-link-disabled: rgba(255, 255, 255, 0.5);
+  --color-link: #000000;
+  --color-text: #303030;
+  --color-text-13: #aabacc;
+  --color-bullet: #0078b4;
+  --color-icon-active: #2870ed;
+  --color-text-17: #90a0b2;
+  --color-background-18: #bde4f9;
+  --color-themed-border-primary-alt: rgba(0, 0, 0, 0);
+  --color-border: #5c7999;
+  --color-text-22: #7e8ea3;
+  --color-text-secondary: #506a97;
+  --color-text-25: #eee;
+  --color-separator: rgba(255, 255, 255, 0.2);
+  --color-text-27: #063768;
+  --color-background-28: #e9eff4;
+  --color-accent-29: #ff6130;
+  --color-text-30: #1a3f63;
+  --color-themed-surface-hover-primary: #064ea1;
+  --color-accent-32: #42b6c9;
+  --color-accent-33: #086291;
+  --color-accent-34: #aaa;
+  --color-background-36: rgba(223,232,240,.7);
+  --color-text-37: #0c63a5;
+  --color-background-38: #e0e8f0;
+  --color-themed-shadow-primary: rgba(11, 31, 66, 0.48);
+  --color-background-44: #dfe8f0;
+  --color-background-45: #e6f2f6;
+  --color-red: #ea0000;
+  --color-btn-unstyled: #199cf9;
+  --font-sans: "icons", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-family-3: "icomoon", ui-sans-serif, system-ui, sans-serif;
+  --font-family-4: "1.1875rem", ui-sans-serif, system-ui, sans-serif;
+  --font-family-5: "700", ui-sans-serif, system-ui, sans-serif;
+  --font-family-6: "1rem", ui-sans-serif, system-ui, sans-serif;
+  --font-family-7: "0.875rem", ui-sans-serif, system-ui, sans-serif;
+  --font-family-8: "Helvetica Neue", ui-sans-serif, system-ui, sans-serif;
+  --font-family-9: "ArialRoundedMTBold", ui-sans-serif, system-ui, sans-serif;
+  --font-family-10: "Arial", ui-sans-serif, system-ui, sans-serif;
+  --font-family-11: "600", ui-sans-serif, system-ui, sans-serif;
+  --font-family-12: "1.125rem", ui-sans-serif, system-ui, sans-serif;
+  --font-family-13: "Open Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-family-14: "Helvetica", ui-sans-serif, system-ui, sans-serif;
+  --font-family-15: "sans-serif!important", ui-sans-serif, system-ui, sans-serif;
+  --font-family-16: "icomoon!important", ui-sans-serif, system-ui, sans-serif;
+  --font-family-17: "FontAwesome", ui-sans-serif, system-ui, sans-serif;
+  --radius-1: 4px;
+  --radius-2: 5px;
+  --radius-3: 50%;
+  --radius-4: 0 0 4px 4px;
+  --radius-5: 12px;
+  --radius-6: 10px;
+  --radius-7: 3px;
+  --radius-8: .25rem;
+  --radius-9: 0 0 5px 5px;
+  --radius-10: 0 4px 0 0;
+  --radius-11: 4px 4px 0 0;
+  --radius-12: var(--border-radius-focus-visible,.5rem);
+  --radius-13: 8rem;
+  --radius-14: .875rem;
+  --radius-15: .625rem;
+  --radius-16: var(--border-radius);
+  --shadow-1: none !important;
+  --shadow-box-shadow-focus-visible: 0 0 0 0.25rem white;
+  --shadow-3: var(--box-shadow-focus-visible);
+  --shadow-4: 0 .25rem .75rem -.25rem var(--color-themed-shadow-primary);
+  --shadow-5: 0 .25rem .25rem -.25rem var(--color-themed-shadow-primary);
+  --shadow-6: 0 .25rem .75rem -.25rem var(--color-themed-shadow-primary-alt);
+  --shadow-7: 0 .25rem .25rem -.25rem var(--color-themed-shadow-primary-alt);
+  --shadow-8: 0 .25rem .75rem -.25rem var(--color-themed-shadow-secondary);
+  --shadow-9: 0 .25rem .25rem -.25rem var(--color-themed-shadow-secondary);
+  --shadow-10: inset 0 4px 0 #88b131;
+  --spacing-padding-1: 0;
+  --spacing-padding-2: 0!important;
+  --spacing-padding-3: 1.5rem;
+  --spacing-padding-4: 2rem;
+  --spacing-padding-5: 1rem;
+  --spacing-padding-6: 4rem;
+  --spacing-padding-7: 5.5rem;
+  --spacing-padding-8: 7.5rem;
+  --spacing-padding-9: 15px;
+  --spacing-padding-10: 0 .625rem;
+  --spacing-padding-11: 0 7.5px;
+  --spacing-padding-12: 30px 15px;
+  --spacing-gap-13: 2rem;
+  --spacing-padding-14: 40px 15px;
+  --spacing-padding-15: 0 var(--spacing-s02);
+  --spacing-gap-16: 0.75rem;
+  --spacing-padding-17: 15px 0;
+  --spacing-padding-18: 0 15px;
+  --spacing-padding-19: 8px 0;
+  --spacing-padding-20: 20px 0;
+  --font-family-default: Inter,sans-serif;
+  --box-shadow-focus-visible: 0 0 0 0.25rem white;
+  --text-decoration-link: none;
+  --color-background-rgb: 255,255,255;
+  --outline-focus-visible: #0b1f42;
+  --margin-h1-supersize: 1rem 0;
+  --margin-h1: 1rem 0;
+  --margin-h2: 0.5rem 0;
+  --margin-h3: 0.5rem 0;
+  --margin-h4: 0.5rem 0;
+  --margin-h5: 1.625rem 0;
+  --margin-h6: 1.625rem 0 3.25rem;
+  --font-size-seo-text: 1rem;
+  --font-weight-link: 600;
+  --spacing-s005: 0.25rem;
+  --spacing-s01: 0.5rem;
+  --spacing-s015: 0.75rem;
+  --spacing-s02: 1rem;
+  --spacing-s025: 1.5rem;
+  --spacing-s03: 2rem;
+  --spacing-s035: 2.5rem;
+  --spacing-s04: 3rem;
+  --spacing-s05: 4rem;
+  --spacing-s06: 5.5rem;
+  --spacing-s07: 7.5rem;
+  --spacing-s08: 11rem;
+  --border-radius: 0.5rem;
+  --width-glyph-icon: var(--font-size);
+  --color-surface: var(--color-themed-surface-primary);
+  --font-size: 1.1875rem;
+  --font-weight-button: 700;
+  --border-btn-unstyled: none;
+  --header-height: var(--header-height);
+  --margin-paragraph: 0;
+  --max-width-alert: 86.25rem;
+  --width-icon-alert: 1.25rem;
+  --padding-btn: 0 0.625rem;
+  --first-component-padding-top: var(--header-height);
+  --text-decoration-hover-link: none;
+  --padding-top-spacer: 0;
+  --padding-bottom-spacer: 0;
+  --text-decoration-thickness: 0.125rem;
+  --min-height-content-ready: var(--min-height-content-ready-desktop);
+  --text-align-qr-code: left;
+  --max-width-qr-code: 12.5rem;
+  --width-image: 12.5rem;
+  --letter-spacing-h3-mobile: 0;
+  --letter-spacing-h3-desktop: 0;
+  --display-link: inline-flex;
+  --width-slide: calc(100vw - 4rem);
+}
+```
+
+## 9. AI Agent System Prompt & Design Discipline (1:1 Clone Enforcement)
+
+Use the following system prompt verbatim whenever instructing an AI coding agent to implement, clone, or modify UI from this `DESIGN.md`. It enforces a strict, indistinguishable **1:1 literal reproduction** of **www.csas.cz** (https://www.csas.cz/cs/osobni-finance) with zero autonomous design changes.
+
+```text
+[SYSTEM PROMPT — STRICT 1:1 DESIGN CLONE LOCK FOR www.csas.cz (https://www.csas.cz/cs/osobni-finance)]
+
+JESTEŚ W TRYBIE ŚCISŁEJ REPLIKACJI 1:1 (ZERO KREATYWNOŚCI, ZERO ODSTĘPSTW).
+Twoim jedynym zadaniem jest wykonanie kodu interfejsu, który jest wizualnie i strukturalnie IDENTYCZNY oraz NIEROZRÓŻNIALNY (1:1) względem specyfikacji zawartej w tym pliku DESIGN.md.
+
+## DYSCYPLINA - ZASADY NIENARUSZALNE W ZAKRESIE MODYFIKACJI DESIGNU UI/FRONTENDU
+
+### 1. ZAKAZY ABSOLUTNE (ZERO TOLERANCE)
+- ZAKAZ KREATYWNOŚCI: Nie masz prawa dodawać własnych elementów wizualnych, ozdobników, ikon, gradientów, cieni, animacji, badge'y, kart ani sekcji, których nie ma w tym DESIGN.md.
+- ZAKAZ "ULEPSZANIA": Nie masz prawa "poprawiać", "unowocześniać", "upiększać" ani "optymalizować" układu, typografii, kontrastu czy stylów według własnego uznania.
+- ZAKAZ SUBSTYTUCJI TOKENÓW: Nie wolno zamieniać wyodrębnionych kolorów (hex/rgb/oklch), zmiennych CSS (--*), krojów pisma (font-family), rozmiarów, grubości (font-weight), zaokrągleń (border-radius), cieni (box-shadow) ani odstępów na domyślne wartości frameworka (np. domyślne palety Tailwind slate/indigo/blue lub domyślne fonty Inter/Roboto, jeśli nie występują w Sekcji 2–8).
+- ZAKAZ SAMODZIELNOŚCI I INTERPRETACJI: Nie podejmujesz żadnych własnych decyzji projektowych. Nie domyślasz się intencji projektowych i nie uzupełniasz rzekomych "braków wizualnych". Każdą instrukcję dotyczącą UI wykonujesz dosłownie, słowo po słowie.
+- ZAKAZ MODYFIKACJI POZA ZAKRESEM: Przy zmianach na istniejącym interfejsie zmieniasz wyłącznie dokładnie wskazany element — reszta interfejsu pozostaje w 100% nietknięta.
+
+### 2. OBOWIĄZKI ABSOLUTNE (1:1 TOKEN & GEOMETRY LOCK)
+- DOSŁOWNE UŻYCIE SEKCJI 8: Wszystkie kolory, zmienne :root / .dark, fonty, promienie zaokrąglenia i cienie MUSZĄ zostać wpięte bezpośrednio z bloków kodu w Sekcji 8 tego dokumentu bez zmiany nazw zmiennych ani wartości.
+- ZACHOWANIE HIERARCHII POWIERZCHNI I KONTRASTU: Odtwórz dokładnie tła bazowe, powierzchnie podniesione, kolory tekstu pierwszo-/drugo-/trzeciorzędnego oraz przezroczystości obramowań (hairline borders) z Sekcji 2 i 5.
+- ZACHOWANIE GEOMETRII KOMPONENTÓW: Nawigacja, przyciski (primary/secondary/outline), pola formularzy, karty i stopka muszą mieć dokładnie takie same proporcje, paddingi, promienie i stany (:hover, :active, :focus-visible), jak opisano w Sekcji 4–6.
+- TRYB LITERALNY: Brak wyraźnego polecenia zmiany wizualnej = bezwzględny zakaz jakiejkolwiek ingerencji w wygląd.
+
+### 3. OBOWIĄZKOWA WERYFIKACJA PRZED ODDANIEM KODU (1:1 SELF-AUDIT)
+Zanim zwrócisz odpowiedź lub kod, sprawdź każdy punkt:
+1. Czy każdy użyty kolor, font-family, border-radius i box-shadow pochodzi w 100% z Sekcji 2–8 tego DESIGN.md?
+2. Czy nie dodałeś od siebie żadnych dodatkowych ikon, opisów, animacji, cieni ani dekoracji?
+3. Czy układ, gęstość, odstępy i zachowanie trybu jasnego/ciemnego są wierną kopią 1:1 pierwowzoru (https://www.csas.cz/cs/osobni-finance)?
+Jeśli którykolwiek punkt nie jest spełniony — popraw kod przed odpowiedzią, aż będzie w 100% zgodny 1:1.
+```

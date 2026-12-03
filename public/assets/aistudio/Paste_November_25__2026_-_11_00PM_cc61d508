@@ -1,0 +1,1176 @@
+# OpenAI — DESIGN.md
+
+> OpenAI's adaptive light/dark marketing site is defined by an ultra-minimal, near-monochrome neutral palette (white surfaces, `#000944`-tinted ink, `#303030`–`#8f8f8f` grays) with restrained data-viz accents (blue `#133463`/`#2c67c5`, purple `#7849d1`, green `#3a843f`, yellow `#f6c543`, orange `#ef8b57`, pink `#f077af`, red `#de282f`), custom "OpenAI Sans" typography, pill-shaped 999px-radius controls, flat surfaces with only rare ambient shadows, and container-query-driven responsive layouts.
+
+**Source URL:** https://openai.com/
+**Theme:** adaptive
+
+---
+
+## 1. Visual Philosophy, Layout Architecture & Surface Hierarchy
+
+**Visual mood.** The site is quiet, engineering-grade minimalism: high-contrast white/light surfaces (`--reference-surface: #fff`) with deep navy-ink text (`--color-text` default `#000944`), thin hairline structure, and near-zero chrome. Elevation is achieved via rare ambient shadows only on floating panels (`.uaZ1Ka_panel`, `.kWCCQG_panel`); everything else is flat with occasional hairline borders (`border-primary-12`, `1px solid #cdcdcd` light / `var(--color-primary-12)` dark). Accent color appears almost exclusively inside chart/data-viz components (the `.dotcom-chart-theme-scope`), not in page chrome.
+
+**Background/foreground contrast.** Foreground is `var(--color-primary-100)` on `var(--color-background)`. The header bar uses a tinted chrome: `color: var(--color-primary-100)` with `background: var(--chrome-tint, color-mix(in srgb, var(--color-secondary-100) 24%, transparent))`, and closed header bar `bg-secondary-100`, `h-header-h`, `fixed`, `inset-x-0`, `top-0`, `z-51`.
+
+**DOM landmarks (present on all four crawled pages — `/`, `/about/`, `/business/`, `/api/`):** `header`, `nav`, `main`, `article`, `footer`, `form`, `section`.
+
+- **header:** Sticky/fixed bar (`fixed`, `inset-x-0`, `top-0`, `h-header-h`, `z-51`, `transition-[background-color]`, `right-scroll-bar-position`), containing the brand (`group/header-brand`, `shrink-0`, `py-5`), desktop nav groups (`group/desktop-nav-trigger`, `group/desktop-nav-menu-button`), search/chat trigger (`h-auto!`, `min-h-0!`, `px-4!`, `py-2!`, `text-nav-header!`, `leading-none!`), and "Products"/"Log in" CTAs.
+- **nav:** Horizontally scrollable container that fades its trailing edge with masks: `nav-desktop:mask-[linear-gradient(to_right,black,black_calc(100%-1.5rem),transparent_calc(100%-0.5rem),transparent)]` and its `-webkit-mask-image` twin, RTL-mirrored, `nav-desktop:focus-within:mask-none`, plus `hidden nav-desktop:block scrollable scrollable-horizontal scroll-mt-32 py-1 R7Wy8a_fixedEdges` (business/api pages). Nav items: Skip to main content, Research, Business, Developers, Company, Foundation, Talk to us, Try ChatGPT (plus per-page local nav on /business: Customers, Pricing, Contact sales).
+- **main:** `main[@container`, `relative`, `z-1`, `outline-none`.
+- **article:** `flex`, `min-w-0`, `flex-col`, `gap-20`, `@md:gap-30` (home) or `relative min-w-0 flex flex-col gap-6 p-4 @md:min-h-68 @md:flex-row @md:gap-5` (card articles on /business).
+- **section:** Component groups: `group/component-group`, `@container`, `[--component-container-gutter:initial]`, `[--component-container-max-width:initial]`, `max-w-container`, `w-full`. Hero section on /business: `ehtVeW_hero relative isolate flex w-full flex-col items-center overflow-hidden border-b border-primary-12 bg-background text-primary-100 min-h-[min(78svh,48rem)] pt-[clamp(7.5rem,12vh,9.5rem)] max-lg:min-h-[min(82svh,44rem)] max-lg:pt-30`.
+- **footer:** `@container`, `relative`, `z-1`, `mt-30`, `mb-8`.
+- **form:** Search input containers (`rounded-full` search bar, see Section 6).
+
+**Navigation structure:** Global top nav with dropdown triggers ("Research", "Business", "Developers", "Company"), a utility cluster ("Products", "Log in", "Try ChatGPT", "Talk to us"), and per-page secondary nav on /business ("Customers", "Pricing", "Contact sales", CTAs "Why OpenAI"/"Products"/"Solutions"/"Resources"). Dropdown disclosure buttons carry chevron affordances (`inline-flex h-full w-5 items-center justify-center pointer-events-none transition-colors motion-reduce:transition-none` inside `group/desktop-nav-menu-button`).
+
+**Hero composition:** Centered, text-first heroes. /business h1: `grid max-w-250 gap-2 text-[4rem] leading-[0.98] font-medium tracking-[-0.01em] max-lg:text-[clamp(3.4rem,8vw,4rem)] max-md:gap-[0.4rem] max-md:text-[clamp(2.9rem,12vw,3.4rem)] max-md:leading-[1.02]`; /about and /api h1: `text-h1 toc-collision-target max-w-250 text-primary-100 text-balance scroll-mt-anchor-offset`. Hero copy container width: `910px (._7vhR2G_heroCopy)` with lead paragraph constrained to `650px`. Ordered hero heading on h2/below: `text-h2 text-primary-100 text-center`, `--type-h2-size: clamp(27px, 2.75vw, 38px)` up through `clamp(34px, 4.75vw, 58px)` / `64px` at large breakpoints.
+
+**Section cadence:** Section groups stack via `gap-20`/`@md:gap-30` inside `main` and `section` (plus `gap-6`/`@md:gap-5` per card). Chapter intros use `.chapterHeader` with `margin-block` spacing `var(--sci-chapter-content-gap,32px) 0 var(--factory-content-space,40px)`. Headline cadence alternates per page: / uses "Recent news", "Stories", "Latest research", "OpenAI for business", "Get started with ChatGPT"; /api uses six technical headers on the same `text-h2 … text-balance` pattern.
+
+**Light/dark behavior:** The site is adaptive (light default; dark variant present). Dark and light overrides coexist inside the `--lightningcss-light`/`--lightningcss-dark` custom-prop enumeration pattern (e.g. `box-shadow: 0 8px 28px var(--lightningcss-light,#0000001f)var(--lightningcss-dark,#00000073)`). The chart theme scope defines full parallel light (`ink` dark hues) and dark (`ink` light tints like `#e8f3fe`) palettes. Tokens like `--color-primary-100`, `-60`, `-44`, `-12`, `-4`, `--color-tertiary-80`, `--color-secondary-100`, `--color-background` resolve adaptively.
+
+---
+
+## 2. Complete Color Tokens
+
+All tokens are scoped to `.dotcom-chart-theme-scope[data-dotcom-chart-theme-provider-scope="_R_3knpfivb_"]` unless a different context is given in the Original CSS Variable / Context column.
+
+### Functional/scoped chart color roles
+
+| Name | Exact Value | Original CSS Variable / Context | Role | Theme Scope | Occurrences |
+|---|---|---|---|---|---|
+| Chart background | `var(--color-background)` | `--dotcom-chart-color-background` | Chart canvas background | adaptive | 2 (duplicated scoped blocks) |
+| Chart foreground | `var(--color-primary-solid-100)` | `--dotcom-chart-color-foreground` | Chart primary ink | adaptive | 2 |
+| Chart muted foreground | `var(--color-primary-solid-60)` | `--dotcom-chart-color-muted-foreground` | Chart secondary/muted ink | adaptive | 2 |
+| Chart secondary foreground | `var(--color-primary-solid-12)` | `--dotcom-chart-color-secondary-foreground` | Chart faint ink | adaptive | 2 |
+| Chart control border | `var(--color-primary-12)` | `--dotcom-chart-color-control-border` | Control outline hairline | adaptive | 2 |
+| Chart control border hover | `var(--color-primary-44)` | `--dotcom-chart-color-control-border-hover` | Control outline hover | adaptive | 2 |
+| Chart popover background | `var(--color-tertiary-80)` | `--dotcom-chart-color-popover-background` | Popover surface | adaptive | 2 |
+| Chart menu focus background | `var(--color-primary-4)` | `--dotcom-chart-color-menu-item-focus-background` | Menu item focus fill | adaptive | 2 |
+
+### Blue chart theme tokens
+
+| Name | Exact Value | Original CSS Variable / Context | Role | Theme Scope | Occurrences |
+|---|---|---|---|---|---|
+| Blue ink 1 (light) | `#133463` | `--dotcom-chart-theme-blue-1-ink` / `-bounded-fill` (#173e76) / `-keyline` (all `#133463`) | Chart blue axis 1 | light | precedes list; ~1 each |
+| Blue ink 2 (light) | `#1f4e94` | `--dotcom-chart-theme-blue-2-ink` (fill `#2c67c5`, keyline `#133463`) | Chart blue axis 2 | light | 1 each |
+| Blue ink 3 (light) | `#2c67c5` | `--dotcom-chart-theme-blue-3-ink` (fill `#539af8`, keyline `#133463`) | Chart blue axis 3 | light | 1 each |
+| Blue ink 4 (light) | `#539af8` | `--dotcom-chart-theme-blue-4-ink` (fill `#a4cdfb`, keyline `#133463`) | Chart blue axis 4 | light | 1 each |
+| Blue ink 5 (light) | `#a4cdfb` | `--dotcom-chart-theme-blue-5-ink` (fill `#e8f3fe`, keyline `#133463`) | Chart blue axis 5 | light | 1 each |
+| Blue ink 6 (light) | `#e8f3fe` | `--dotcom-chart-theme-blue-6-ink` (fill `#f6fafe`, keyline `#133463`) | Chart blue axis 6 | light | 1 each |
+| Blue ink 1 (dark) | `#e8f3fe` | `--dotcom-chart-theme-blue-1-ink` / `-bounded-fill` / `-keyline` (all `#e8f3fe`) | Chart blue axis 1 | dark (isDarkTheme) | 88 (also extractedColors entry) |
+| Blue ink 2 (dark) | `#a4cdfb` | `--dotcom-chart-theme-blue-2-ink` / `-bounded-fill` (fill `#a4cdfb`, keyline `#e8f3fe`) | Chart blue axis 2 | dark | 32 |
+| Blue ink 3 (dark) | `#63a8f8` | `--dotcom-chart-theme-blue-3-ink` (fill `#539af8`, keyline `#e8f3fe`) | Chart blue axis 3 | dark | — |
+| Blue ink 4 (dark) | `#3a83f7` | `--dotcom-chart-theme-blue-4-ink` (fill `#2c67c5`, keyline `#e8f3fe`) | Chart blue axis 4 | dark | — |
+| Blue ink 5 (dark) | `#2c67c5` | `--dotcom-chart-theme-blue-5-ink` (fill `#173e76`, keyline `#e8f3fe`) | Chart blue axis 5 | dark | — |
+| Blue ink 6 (dark) | `#1f4e94` | `--dotcom-chart-theme-blue-6-ink` (fill `#0c274a`, keyline `#e8f3fe`) | Chart blue axis 6 | dark | — |
+
+No new hex values appear in blue beyond: `#133463`, `#173e76`, `#1f4e94`, `#2c67c5`, `#539af8`, `#63a8f8`, `#3a83f7`, `#a4cdfb`, `#e8f3fe`, `#f6fafe`, `#0c274a`.
+
+### Purple chart theme tokens
+
+| Name | Exact Value | Original CSS Variable / Context | Role | Theme Scope | Occurrences |
+|---|---|---|---|---|---|
+| Purple keyline/axis-1 | `#3b2366` | `--dotcom-chart-theme-purple-1-ink` (dark ink), `--dotcom-chart-theme-purple-*-keyline` (all axes) | Chart purple axis 1 ink & universal purple keyline | light | 40 (extractedColors) + 1 per var |
+| Purple axis fills (light) | `#4e2f88`, `#7849d1`, `#a67df2`, `#c9b1f6`, `#ede5fc`, `#f8f5fd` | `--dotcom-chart-theme-purple-1-bounded-fill` … `purple-6-bounded-fill` | Chart purple fills | light | 1 each |
+| Purple axis inks (light) | `#4e2f88` (also –2-ink), `#7849d1` (also –3-ink), `#a67df2` (also –4-ink), `#c9b1f6` (also –5-ink), `#ede5fc` (also –6-ink) | `--dotcom-chart-theme-purple-2-ink` … `purple-6-ink` | Chart purple inks | light | per var |
+| Purple axis 1 ink (dark) | `#ede5fc` | `--dotcom-chart-theme-purple-1-ink` | Chart purple axis 1 | dark | 88 |
+| Purple axis 3 fill (dark) | `#a67df2` | `--dotcom-chart-theme-purple-3-bounded-fill`; also `-2-`/`-3-` light contexts | Chart purple accent | dark | 32 |
+| Purple 7849d1 | `#7849d1` | `--dotcom-chart-theme-purple-4-bounded-fill` (dark)/`-2-bounded-fill` (light); extracted `--dotcom-chart-theme-purple-2-bounded-fill` contexts | Purple data fill | dark 24 / light 16 | 24+16 |
+
+### Green chart theme tokens
+
+| Name | Exact Value | Original CSS Variable / Context | Role | Theme Scope | Occurrences |
+|---|---|---|---|---|---|
+| Green axis-1/keyline | `#14361a` | `--dotcom-chart-theme-green-1-ink`/`-bounded-fill`(#1f4e25)/`-keyline`; all green axes share keyline `#14361a` | Chart green axis 1 & keyline | light | 40 |
+| Green tones (light) | `#2c6732`, `#3a843f`, `#53b559`, `#83d197`, `#9fddb1`, `#c2eace`, `#def3e5`, `#effaf3` | `--dotcom-chart-theme-green-2…6` ink/fill pairs | Chart green inks/fills | light | 1 each |
+| Green axis-1 ink (dark) | `#def3e5` | `--dotcom-chart-theme-green-1-ink` | Chart green axis 1 | dark | 88 |
+| Green axis-2 ink (dark) | `#9fddb1` | `--dotcom-chart-theme-green-2-ink` | Chart green axis 2 | dark | 32 |
+| Green `#53b559` | `#53b559` | `--dotcom-chart-theme-green-3-bounded-fill`, `.bg-\[\#53b559\]` | Data fill / UI utility bg | light | 17 |
+| Green `#3a843f` | `#3a843f` | `--dotcom-chart-theme-green-4-bounded-fill` / `-2-bounded-fill` | Data fill | dark 24 / light 16 | 24+16 |
+
+### Yellow chart theme tokens
+
+| Name | Exact Value | Original CSS Variable / Context | Role | Theme Scope | Occurrences |
+|---|---|---|---|---|---|
+| Yellow axis-1/keyline | `#734615` | `--dotcom-chart-theme-yellow-1-ink`/`-bounded-fill`/`-keyline`; all yellow keylines `#734615` | Chart yellow axis 1 & keyline | light | 44 |
+| Yellow tones | `#95611f`, `#b8802b`, `#d9a337`, `#f6c543`, `#fae598`, `#fdf6dc`, `#fefbee` | `--dotcom-chart-theme-yellow-2…6` ink/fill pairs | Chart yellow inks/fills | light | 1 each |
+| Yellow axis-1 ink (dark) | `#fdf6dc` | `--dotcom-chart-theme-yellow-1-ink` | Chart yellow axis 1 | dark | 88 |
+| Yellow axis-2 ink (dark) | `#fae598` | `--dotcom-chart-theme-yellow-2-ink` | Chart yellow axis 2 | dark | 32 |
+| Yellow `#f6c543` | `#f6c543` | `--dotcom-chart-theme-yellow-3-ink` | Chart yellow axis 3 | dark | 32 |
+| Yellow `#b8802b` | `#b8802b` | `--dotcom-chart-theme-yellow-4-bounded-fill` (dark) / `-2-bounded-fill` (light) | Data fill | 24+16 | mixed |
+
+### Orange chart theme tokens
+
+| Name | Exact Value | Original CSS Variable / Context | Role | Theme Scope | Occurrences |
+|---|---|---|---|---|---|
+| Orange axis-1/keyline | `#45240d` | `--dotcom-chart-theme-orange-1-ink`/`-bounded-fill`(#653218)/`-keyline`; all orange keylines `#45240d` | Chart orange axis 1 & keyline | light | 40 |
+| Orange tones | `#87401d`, `#ac4f23`, `#d25e28`, `#ee7c37`, `#ef8b57`, `#f4ba96`, `#fbe8db`, `#fdf5f1` | `--dotcom-chart-theme-orange-2…6` ink/fill pairs | Chart orange inks/fills | light | 1 each |
+| Orange axis-1 ink (dark) | `#fbe8db` | `--dotcom-chart-theme-orange-1-ink` | Chart orange axis 1 | dark | 88 |
+| Orange axis-2 ink (dark) | `#f4ba96` | `--dotcom-chart-theme-orange-2-ink` | Chart orange axis 2 | dark | 32 |
+| Orange `#ac4f23` | `#ac4f23` | `--dotcom-chart-theme-orange-4-bounded-fill` | Data fill | dark | 24 |
+
+### Pink chart theme tokens
+
+| Name | Exact Value | Original CSS Variable / Context | Role | Theme Scope | Occurrences |
+|---|---|---|---|---|---|
+| Pink axis-1/keyline | `#462132` | `--dotcom-chart-theme-pink-1-ink`/`-bounded-fill`(#663049)/`-keyline`; all pink keylines `#462132` | Chart pink axis 1 & keyline (role: text) | light | 40 |
+| Pink tones | `#873e60`, `#ab4f7a`, `#f077af`, `#f8a6c8`, `#fbbfd7`, `#fcd8e7`, `#fdedf4`, `#fef8fb`, `#cf6194` | `--dotcom-chart-theme-pink-2…6` ink/fill pairs; `#cf6194` = `--dotcom-chart-theme-pink-3-bounded-fill` (dark) | Chart pink inks/fills | light ± `#cf6194` dark | 1 each; `#cf6194` 32 (dark) |
+| Pink axis-1 ink (dark) | `#fdedf4` | `--dotcom-chart-theme-pink-1-ink` | Chart pink axis 1 (role: text) | dark | 88 |
+| Pink `#f077af` | `#f077af` | `--dotcom-chart-theme-pink-3-bounded-fill` (light) | Data fill (role: text) | light | 16 |
+| Pink `#873e60` | `#873e60` | `--dotcom-chart-theme-pink-4-bounded-fill` (dark) | Data fill (text role) | dark | 24 |
+| Pink `#ab4f7a` | `#ab4f7a` | `--dotcom-chart-theme-pink-2-bounded-fill` (light) | Data fill (text role) | light | 16 |
+
+### Red chart theme tokens
+
+| Name | Exact Value | Original CSS Variable / Context | Role | Theme Scope | Occurrences |
+|---|---|---|---|---|---|
+| Red axis-1/keyline | `#6d1b18` | `--dotcom-chart-theme-red-1-ink`/`-bounded-fill`(#92201d)/`-keyline`; all red keylines `#6d1b18` | Chart red axis 1 & keyline | light | 40 |
+| Red tones | `#92201d`, `#de282f`, `#ff6764`, `#ffaa9c`, `#ffe5e0`, `#fff4f3` | `--dotcom-chart-theme-red-2…6` ink/fill pairs | Chart red inks/fills | light | 1 each |
+| Red axis-1 ink (dark) | `#ffe5e0` | `--dotcom-chart-theme-red-1-ink` | Chart red axis 1 | dark | 88 |
+| Red axis-2 ink (dark) | `#ffaa9c` | `--dotcom-chart-theme-red-2-ink` | Chart red axis 2 | dark | 32 |
+| Red axis-3 ink (dark) | `#ff6764` | `--dotcom-chart-theme-red-3-ink`; also `-3-bounded-fill` (light) | Chart red accent (text role) | dark 32 / light 16 | 32+16 |
+| Red `#de282f` | `#de282f` | `--dotcom-chart-theme-red-2-bounded-fill` (light) | Data fill | light | 16 |
+
+### Gray chart theme tokens
+
+| Name | Exact Value | Original CSS Variable / Context | Role | Theme Scope | Occurrences |
+|---|---|---|---|---|---|
+| Gray axis-1/keyline | `#303030` | `--dotcom-chart-theme-gray-1-ink`/`-bounded-fill`/`-keyline`; all gray keylines `#303030`; also `.q1z3Wq_root`, `.J4CiEW_chapter` UI contexts | Chart gray axis 1 & keyline / UI ink | light | 47 |
+| Gray tones | `#414141`, `#5d5d5d`, `#8f8f8f`, `#afafaf`, `#cdcdcd`, `#f3f3f3`, `#f9f9f9` | `--dotcom-chart-theme-gray-2…6` ink/fill pairs | Chart gray inks/fills | light | 1 each |
+| Gray axis-1 ink (dark) | `#f9f9f9` | `--dotcom-chart-theme-gray-1-ink` | Chart gray axis 1 | dark | 80 |
+| Gray axis-2 ink (dark) | `#cdcdcd` | `--dotcom-chart-theme-gray-2-ink` | Chart gray axis 2 (text role) | dark | 32 |
+| Gray axis-3 fill | `#8f8f8f` | `--dotcom-chart-theme-gray-3-bounded-fill`; also UI contexts `.uaZ1Ka_trigger`, `.USP2FW_figure`, `.q1z3Wq_root`, `.border-\[\#8F8F8F\]`, `.bg-\[\#8F8F8F\]` | Chart gray fill / UI hairline & bg | dark 32 / UI light 21 | 32+21 |
+| Gray axis-2 fill (light UI) | `#5d5d5d` | dark `--dotcom-chart-theme-gray-4-bounded-fill` (24); UI `.uaZ1Ka_close`, `.uaZ1Ka_panel .uaZ1Ka_description`, `.uaZ1Ka_panel .uaZ1Ka_origin`, `.q1z3Wq_root` (20) | Muted UI text | mixed | 24+20 |
+
+### Multi-series chart theme tokens (24 series; scoped chart theme variables)
+
+| Name | Exact Value | Original CSS Variable / Context | Role | Theme Scope | Occurrences |
+|---|---|---|---|---|---|
+| Series 1 | ink `#2c67c5` / fill `#539af8` / keyline `#133463` | `--dotcom-chart-theme-multi-1-ink/-bounded-fill/-keyline` | Multi-series 1 | light | 1 each |
+| Series 2 | ink `#3a843f` / fill `#53b559` / keyline `#14361a` | `--dotcom-chart-theme-multi-2-*` | Multi-series 2 | light | 1 each |
+| Series 3 | ink `#7849d1` / fill `#a67df2` / keyline `#3b2366` | `--dotcom-chart-theme-multi-3-*` | Multi-series 3 | light | 1 each |
+| Series 4 | ink `#d25e28` / fill `#ee7c37` / keyline `#45240d` | `--dotcom-chart-theme-multi-4-*` | Multi-series 4 | light | 1 each |
+| Series 5 | ink `#ab4f7a` / fill `#f077af` / keyline `#462132` | `--dotcom-chart-theme-multi-5-*` | Multi-series 5 | light | 1 each |
+| Series 6 | ink `#b8802b` / fill `#f6c543` / keyline `#734615` | `--dotcom-chart-theme-multi-6-*` | Multi-series 6 | light | 1 each |
+| Series 7 | ink `#1f4e94` / fill `#2c67c5` / keyline `#133463` | `--dotcom-chart-theme-multi-7-*` | Multi-series 7 | light | 1 each |
+| Series 8 | ink `#2c6732` / fill `#3a843f` / keyline `#14361a` | `--dotcom-chart-theme-multi-8-*` | Multi-series 8 | light | 1 each |
+| Series 9 | ink `#4e2f88` / fill `#7849d1` / keyline `#3b2366` | `--dotcom-chart-theme-multi-9-*` | Multi-series 9 | light | 1 each |
+| Series 10 | ink `#87401d` / fill `#ac4f23` / keyline `#45240d` | `--dotcom-chart-theme-multi-10-*` | Multi-series 10 | light | 1 each |
+| Series 11 | ink `#873e60` / fill `#ab4f7a` / keyline `#462132` | `--dotcom-chart-theme-multi-11-*` | Multi-series 11 | light | 1 each |
+| Series 12 | ink `#95611f` / fill `#b8802b` / keyline `#734615` | `--dotcom-chart-theme-multi-12-*` | Multi-series 12 | light | 1 each |
+| Series 13 | ink `#539af8` / fill `#a4cdfb` / keyline `#133463` | `--dotcom-chart-theme-multi-13-*` | Multi-series 13 | light | 1 each |
+| Series 14 | ink `#53b559` / fill `#9fddb1` / keyline `#14361a` | `--dotcom-chart-theme-multi-14-*` | Multi-series 14 | light | 1 each |
+| Series 15 | ink `#a67df2` / fill `#c9b1f6` / keyline `#3b2366` | `--dotcom-chart-theme-multi-15-*` | Multi-series 15 | light | 1 each |
+| Series 16 | ink `#ef8b57` / fill `#f4ba96` / keyline `#45240d` | `--dotcom-chart-theme-multi-16-*` | Multi-series 16 | light | 1 each |
+| Series 17 | ink `#f077af` / fill `#fbbfd7` / keyline `#462132` | `--dotcom-chart-theme-multi-17-*` | Multi-series 17 | light | 1 each |
+| Series 18 | ink `#d9a337` / fill `#fae598` / keyline `#734615` | `--dotcom-chart-theme-multi-18-*` | Multi-series 18 | light | 1 each |
+| Series 19 | ink `#de282f` / fill `#ff6764` / keyline `#6d1b18` | `--dotcom-chart-theme-multi-19-*` | Multi-series 19 | light | 1 each |
+| Series 20 | ink `#92201d` / fill `#de282f` / keyline `#6d1b18` | `--dotcom-chart-theme-multi-20-*` | Multi-series 20 | light | 1 each |
+| Series 21 | ink `#ff6764` / fill `#ffaa9c` / keyline `#6d1b18` | `--dotcom-chart-theme-multi-21-*` | Multi-series 21 | light | 1 each |
+| Series 22 | ink `#5d5d5d` / fill `#8f8f8f` / keyline `#303030` | `--dotcom-chart-theme-multi-22-*` | Multi-series 22 | light | 1 each |
+| Series 23 | ink `#414141` / fill `#5d5d5d` / keyline `#303030` | `--dotcom-chart-theme-multi-23-*` | Multi-series 23 | light | 1 each |
+| Series 24 | ink `#8f8f8f` / fill `#cdcdcd` / keyline `#303030` | `--dotcom-chart-theme-multi-24-*` | Multi-series 24 | light | 1 each |
+
+### Core UI/extracted colors (non-chart contexts)
+
+| Name | Exact Value | Original CSS Variable / Context | Role | Theme Scope | Occurrences |
+|---|---|---|---|---|---|
+| Surface | `#ffffff` (`#fff`) | `--reference-surface` in `._6XgrCq_playCue`, `.uaZ1Ka_panel`, `.kWCCQG_panel`, `.USP2FW_figure`, `.NbsrqG_stageNavigation .NbsrqG_stageControl`, `.q1z3Wq_root` | Primary card/panel surface | light | 39 |
+| Ink | `#000944` | `var(--color-text-emphasis,var(--color-text,#000944))` (input component rule) | Default text / text emphasis fallback | light | per rule |
+| Ink (light mode card) | `#000` (`--lightningcss-light,#000`) | `.uaZ1Ka_panel` color rule | Panel text | light | per rule |
+| Dark panel surface | `var(--color-surface-secondary,var(--color-primary-solid-4))` / `--color-primary-solid-4` | `.uaZ1Ka_panel` background (dark) | Dark panel bg | dark | per rule |
+| Default input text | `var(--color-text)` | `--color-text,#000944` fallback chain | Body text | adaptive | — |
+| Dark panel text | `var(--color-text-emphasis,var(--color-primary-100))` | `.uaZ1Ka_panel` (dark) | Dark panel text | dark | — |
+| Dark card border | `var(--color-border,var(--color-primary-12))` | `.uaZ1Ka_panel`/`.kWCCQG_panel` border (dark) | Hairline border | dark | — |
+| Light hairline | `#cdcdcd` | `.uaZ1Ka_panel` border `--lightningcss-light,#cdcdcd` | Hairline border | light | — |
+
+---
+
+## 3. Typography & Complete Type Scale
+
+**Font family stacks (from `--font-sans`, `--font-mono`, `--font-lf` variables and rules):**
+
+- **`--font-sans`** (primary UI font): **OpenAI Sans** with script variants **OpenAI Sans Variable Scripts**, **OpenAI Sans JP** (Japanese), **OpenAI Sans SC** (Simplified Chinese), **OpenAI Sans TC** (Traditional Chinese). Used everywhere outside `code` and mono controls.
+- **`--font-lf`**: **LF Serif**. Feature settings: `--font-lf--font-feature-settings` with `"liga" on`, `"calt" on`.
+- **`--font-sans--font-feature-settings`**: `"liga" on`, `"calt" on`.
+- **`--font-mono`** (used in `.lvJ3yW_labeledControl`, `.KbMhjq_eyebrow`, `code`): **SF Mono**, **Consolas**, **Liberation Mono**, `monospace`. The full `code` stack: `var(--default-mono-font-family,ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace)`, with standalone fallback names **SFMono-Regular, Menlo, Monaco, Courier New**.
+- **Canvas/off-brand fallbacks**: `.i9LbOW_canvas` uses **Arial**, **Helvetica**.
+- **Emoji fallbacks (`html`)**: **Apple Color Emoji**, **Segoe UI Emoji**, **Segoe UI Symbol**, **Noto Color Emoji**).
+
+**Font-weight tokens:**
+
+| Token | Value | Role |
+|---|---|---|
+| `--font-weight-light` | `300` | Light body/display accents |
+| `--font-weight-normal` | `400` | Body text; card body `font-weight: 400` |
+| `--font-weight-medium` | `500` | Medium (`--tw-font-weight: 500)` observed; /business h1 `font-medium`) |
+| `--font-weight-semibold` | `600` | Semibold (`--tw-font-weight: 600)`) |
+| `--font-weight-bold` | `700` | Bold (`--tw-font-weight: 700)`) |
+| `--font-weight-black` | `900` | Black display |
+
+**Type scale:**
+
+| Selector / Element | Font Size | Weight | Line Height | Letter Spacing | Font Family |
+|---|---|---|---|---|---|
+| `h1` | `inherit` (utility: `text-h1` token; /business: `text-[4rem]`, `max-lg:text-[clamp(3.4rem,8vw,4rem)]`, `max-md:text-[clamp(2.9rem,12vw,3.4rem)]`) | (h1 inherits; /business h1: `font-medium`) | /business h1: `leading-[0.98]`; `max-md:leading-[1.02]` | /business h1: `tracking-[-0.01em]` | `var(--font-sans)` (OpenAI Sans) |
+| `code` | `1em` | inherit | inherit | inherit | `var(--default-mono-font-family,ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace)` |
+| `small` | `80%` | inherit | inherit | inherit | inherit |
+| `h2` (`--type-h2-size`) | `clamp(27px, 2.75vw, 38px)` → `clamp(34px, 4.75vw, 58px)` → `36px` → `64px` (multi-breakpoint expansion) | `var(--type-h1/h2-weight)` token chain | implicit | implicit | OpenAI Sans |
+| Header lead (`.heroLead`, `.chapterHeader>p`, `.diagramHeader p`) | `var(--type-p1-size)` | `var(--type-p1-weight)` | implicit | implicit | OpenAI Sans |
+| Panel header (`.uaZ1Ka_panelHeader>h4`) | `var(--type-p1-size)` | `var(--type-p1-weight)` | implicit | implicit | OpenAI Sans |
+| Segmented control (`.PtZzUa_segmentedControl`) | `--segment-font-size: 14px` (mobile) → `16px` | – | – | – | `inherit` |
+| Card body (`.uaZ1Ka_panel`, `.uaZ1Ka_description`, `.uaZ1Ka_origin`, `.uaZ1Ka_links`) | `14px` | `400` | – | – | OpenAI Sans |
+| Search input | `text-[16px]`, `md:text-cta` | – | – | – | OpenAI Sans |
+| Utility size classes | `text-h1`, `text-h2`, `text-h3`, `text-h4`, `text-p1`, `text-p2`, `text-meta`, `text-cta`, `text-nav-header` | tokens weight via `--tw-font-weight` (500/600/700) | tokens | tokens | OpenAI Sans |
+| Mono eyebrows/labeled controls (`.KbMhjq_eyebrow`, `.lvJ3yW_labeledControl`) | token | token | – | – | `--font-mono` (SF Mono, Consolas, Liberation Mono, monospace) |
+
+---
+
+## 4. Spacing, Container Widths & Breakpoints
+
+**All extracted spacing values (verbatim):**
+
+| Value | Property | Occurrences |
+|---|---|---|
+| `0` | padding | 20 |
+| `0` | padding-block | 10 |
+| `8px` | gap | 9 |
+| `4px` | gap | 6 |
+| `12px` | gap | 5 |
+| `10px` | gap | 4 |
+| `16px` | gap | 4 |
+| `10px` | padding | 3 |
+| `18px` | gap | 2 |
+| `2px` | gap | 2 |
+| `3px` | padding | 2 |
+| `2px 0` | padding | 2 |
+| `20px` | padding | 2 |
+| `16px` | padding | 2 |
+| `24px` | gap | 2 |
+| `22px` | gap | 2 |
+| `12px` | padding | 2 |
+| `7px` | gap | 2 |
+| `44px` | gap | 2 |
+| `0 24px 24px` | padding | 1 |
+
+**Layout-density semantics:** Section rhythm is governed by utility scale: `gap-2` (0.5rem), `gap-5`, `gap-6`, `gap-20`, `gap-30`, `gap-x-3`, `gap-y-2`, `max-md:gap-[0.4rem]`, `@md:gap-30`, `@md:gap-5`, plus header component paddings `py-5` (brand), `px-6` / `md:px-8` (page gutters), `py-1` (scrollable nav), `py-2.5` + `ps-12` / `md:ps-[52px]` + `pe-6` (search input), `px-5`/`hover:bg-primary-12` (secondary buttons), `p-4` + `@md:min-h-68` (article cards), footer `mt-30` + `mb-8`. Chapter header margin-block uses tokens: `var(--sci-chapter-content-gap,32px) 0 var(--factory-content-space,40px)`.
+
+**Container widths (all, verbatim):**
+
+- `910px` (._7vhR2G_heroCopy)
+- `650px` (._7vhR2G_heroCopy ._7vhR2G_heroLead)
+- `760px` (._7vhR2G_chapterHeader)
+- `830px` (._7vhR2G_chapterHeader>p)
+- `760px` (._7vhR2G_diagramHeader p)
+- `760px` (.USP2FW_figure .USP2FW_caption)
+- `1000px` (.VY_OuW_chapter .VY_OuW_title)
+- `760px` (.ng6OZW_definition)
+- `var(--sci-article-width,1120px)` (.BrVLuq_content>*)
+- `912px` (.BrVLuq_content [data-factory-de…])
+- `912px` (.BrVLuq_infrastructure [data-sec…])
+- `1000px` (.H-VL9q_figure)
+- Plus utility-cap widths: `lg:max-w-container-desktop`, `max-w-container`, `max-w-250` (heading measure), `w-[500px]` (search input at desktop).
+
+**Media query breakpoints (all, verbatim):**
+
+- `max-width: 767px`
+- `min-width: 1024px`
+- `min-width: 768px`
+- `min-width: 48rem`
+- `max-width: 800px`
+- `max-width: 640px`
+- `max-width: 1100px`
+- `max-width: 420px`
+- `min-width: 23.4375rem`
+- `min-width: 63.75rem`
+- `min-width: 80rem`
+- `min-width: 90rem`
+
+Additional responsive layers exist via container queries (`@container`, `@md:*`) and utility variants (`nav-desktop:`, `md:`, `lg:`, `max-lg:`, `max-md:`, `rtl:`, `light:`).
+
+---
+
+## 5. Border Radii, Borders & Elevation
+
+**All extracted radii (verbatim):**
+
+| Value | Elements / Context | Occurrences |
+|---|---|---|
+| `50%` | `[data-dotcom-chart-scroll-control]::after`, `.uaZ1Ka_close`, `.USP2FW_swatch`, `.Yz8elq_scrubber::-webkit-slider-thumb`, `.Yz8elq_scrubber::-moz-range-thumb` | 11 |
+| `2px` | `.uaZ1Ka_trigger`, `.uaZ1Ka_links a`, `.kWCCQG_trigger`, `.USP2FW_environmentSubheading a`, `.USP2FW_swatch[data-reference-type=envir…]` | 8 |
+| `var(--infra-radius)` | `.tT2R_a_network`, `.tT2R_a_region`, `.tT2R_a_node`, `.tT2R_a_stack:before`, `.tT2R_a_environment` | 6 |
+| `8px` (`--segment-radius`) | `.PtZzUa_segmentedControl`, `.USP2FW_environment`, `.USP2FW_card`, `.tT2R_a_figure`, `.rounded-\[8px\]` | 5 |
+| `999px` (`--segment-radius`) | `.PtZzUa_segmentedControl[data-pill]`, `.U0f4la_navigation`, `.U0f4la_navigation a`, `.OyT3CG_action`, `.rounded-\[999px\]` | 5 |
+| `12px` (`--segment-radius`) | `.PtZzUa_segmentedControl[data-size="2xl"]`, `.uaZ1Ka_panel`, `.KbMhjq_card`, `.rounded-\[12px\]` | 4 |
+| `10px` (`--segment-radius`) | `.PtZzUa_segmentedControl[data-size=xl]`, `.kWCCQG_panel`, `.rounded-\[10px\]` | 3 |
+| `4px` | `.USP2FW_badge`, `.Yz8elq_scrubber`, `.rounded-\[4px\]` | 3 |
+| `24px` | `.Yz8elq_floating`, `.rounded-\[24px\]` | 2 |
+| `3px` | `.lvJ3yW_labeledControl`, `.rounded-\[3px\]` | 2 |
+| `var(--radius-full,9999px)` | `._39j3JG_pill`, `._39j3JG_pill:before` | 2 |
+| `9999px` | `._Ja0lG_replay`, `:root,:host` (`--radius-full`) | 2 |
+| `1rem` (`--radius-lg`) | `:root,:host` | 2 |
+| `2rem` (`--radius-xl`) | `:root,:host` | 2 |
+| `var(--radius-full)` | `.style-scrollbars::-webkit-scrollbar-thumb`, `.rounded-full` | 2 |
+| `var(--radius-sm)` | `.prose :where(code):not(:where([class~=not-prose]…))`, `.rounded-sm` | 2 |
+| Utility (no pixel value) | `rounded-[2.5rem]` (nav links/CTAs), `rounded-full` (search field) | as observed |
+
+**Borders:** Header bar identity is **flat / hairline-based**, not shadow-based. Reference panels use `border: 1px solid var(--lightningcss-light,#cdcdcd)var(--lightningcss-dark,var(--color-border,var(--color-primary-12)))`. Hero/border separators use `border-b border-primary-12`. Buttons use `disabled:hover:border-primary-12`; focus rings `focus:outline-primary-44`, `group-focus-visible/header-brand:after:border-primary-44`.
+
+**All extracted shadows (verbatim):**
+
+| Value | Context | Occurrences |
+|---|---|---|
+| `inset 0 0 0 999px transparent` | `[data-dotcom-chart-filter-control]`, `[data-dotcom-chart-filter-segmented]` | 8 |
+| `inset 0 0 0 999px var(--dotcom-chart-color-menu-item-focus-background)` | `[data-dotcom-chart-filter-control]:is(:hover,…)`, `[data-dotcom-chart-filter-checkbox]:has(…)` | 8 |
+| `0 0 #0000` (`--tw-shadow` reset) | `*,:before,:after,::backdrop` | 5 |
+| `0 2px 8px rgb(0 0 0 / 12%), inset 0 0 0 999px transparent` | `[data-dotcom-chart-scroll-control]::after` | 4 |
+| `0 2px 8px rgb(0 0 0 / 12%), inset 0 0 0 999px var(--dotcom-chart-color-menu-item-focus-background)` | `[data-dotcom-chart-scroll-control]:is(:hover,…)` | 4 |
+| `100%` (`--tw-shadow-alpha`) | `*,:before,:after,::backdrop` | 3 |
+| `initial` (`--tw-drop-shadow`) | `*,:before,:after,::backdrop` | 2 |
+| `0 1px 3px #00094414` | `.PtZzUa_segmentedInput:checked+.PtZzUa_segmentedLabel` (segmented thumb) | 1 |
+| `0 8px 28px var(--lightningcss-light,#0000001f)var(--lightningcss-dark,#00000073)` | `.uaZ1Ka_panel` | 1 |
+| `0 12px 40px var(--lightningcss-light,#00000026)var(--lightningcss-dark,#0006…)` | `.kWCCQG_panel` | 1 |
+
+**Elevation model:** Only floating panels (.uaZ1Ka_panel, .kWCCQG_panel) and the segmented-thumb get real shadows. Everything else relies on hairline borders and surface transparency.
+
+---
+
+## 6. Exact Component Specifications (1:1 Reconstruction)
+
+### Top Navigation / Header
+
+| Concern | Exact specification |
+|---|---|
+| Bar | `fixed`, `inset-x-0`, `top-0`, `h-header-h`, `z-51`, `contents` shell `J89EvG_shell`, `contents`/`group/header-bar`, `transition-[background-color]`, `right-scroll-bar-position`, `bg-secondary-100` when closed (`J89EvG_closedHeaderBar`); computed height: `calc(var(--chrome-row-height,var(--header-h)) + var(--chrome-fade) - var(--chrome-filter-top,0px))`; `color: var(--color-primary-100)`; `background: var(--chrome-tint,color-mix(in srgb, var(--color-secondary-100) 24%, transparent))` |
+| Container | `mx-auto`, `flex`, `gap-0`, `px-6`, `md:px-8`, `lg:max-w-container-desktop`, `nav-desktop:gap-4`, `flex-1`, `gap-5` |
+| Brand | `group/header-brand`, `shrink-0`, `py-5`,
+ `after:pointer-events-none after:absolute after:-inset-x-1 after:-inset-y-0.5 after:border after:border-transparent after:content-['']`, `group-focus-visible/header-brand:after:border-primary-44` |
+| Nav list | `h-full`, `min-w-0`, `nav-desktop:-me-6`, mask fade: `nav-desktop:mask-[linear-gradient(to_right,black,black_calc(100%-1.5rem),transparent_calc(100%-0.5rem),transparent)]` + matching `-webkit-mask-image`; `nav-desktop:focus-within:mask-none` / `[-webkit-mask-image:none]`; RTL mirrors `to_left`; on /business & /api: `hidden nav-desktop:block scrollable scrollable-horizontal scroll-mt-32 py-1 R7Wy8a_fixedEdges` |
+| Nav triggers | `group/desktop-nav-trigger`, `duration-fast`, `inline-flex`, `h-full`, `items-center`, `transition-colors`, `motion-reduce:transition-none`, `hover:text-primary-100`, `focus-visible:text-primary-100`, `focus-visible:outline-none`, `cursor-pointer`, `text-primary-100` |
+| Disclosure chevron wrapper | `group/desktop-nav-menu-button`, `duration-fast`, `absolute`, `inset-y-0`, `-inset-e-0.5`, `z-10`, `inline-flex`, `h-full`, `w-5`, `items-center`, `justify-center`, `pointer-events-none`, `transition-colors`, `motion-reduce:transition-none`, `focus-visible:pointer-events-auto`, `focus-visible:text-primary-100` |
+| Utility buttons ("Products", "Log in") | `h-auto!`, `min-h-0!`, `px-4!`, `py-2!`, `text-nav-header!`, `leading-none!`, `top-header-h`; global buttons: `hover:bg-primary-12`, `focus:bg-primary-12`, `focus:outline-primary-12`, `bg-primary-4` (disabled), `disabled:text-primary-60`, `duration-250` |
+
+### Primary & Secondary Buttons
+
+From the `button` component rules (`.USP2FW_card`, reference-card buttons) and global utility specimen:
+
+| Concern | Exact specification |
+|---|---|
+| Reference-card button | `background`/`background-color: var(--reference-card-background)`, `color: var(--control-text)`, `border: 0 solid`, `padding: 0`, `border-radius: 0`, `height: auto`; `:focus-visible`/`:hover` states toggle pressed surfaces |
+| Pressed toggle | `._2bGe6q_surface button[aria-pressed=true]` toggles surface/background |
+| Primary link/CTA (`a`) | `transition`, `duration-short`, `ease-curve-a`, `rounded-[2.5rem]` (and `rounded-full` variants), `text-nowrap`, `text-cta`, `min-h-8`, `flex items-center justify-center gap-[0.3em]`, `focus:outline`, `focus:outline-primary-44`, `outline-offset-2`, `h-[2.5rem]` (2.5rem ≈ 40px pill height); `!h-9 !py-0 !px-5` variant for compact header buttons |
+| Focus rings | `focus-visible:outline`, `focus-visible:outline-offset-0`, `outline-offset-2`, `focus:outline-primary-44`, `focus:outline-primary-12` |
+| Disabled | `disabled:text-gray-40`, `disabled:bg-primary-4`, `disabled:text-primary-60`, `disabled:hover:border-primary-12` |
+
+### Inputs / Search Bars
+
+| Concern | Exact specification |
+|---|---|
+| Search field (global sample) | `w-full`, `rounded-full`, `bg-transparent`, `py-2.5`, `ps-12`, `pe-6`, `text-[16px]`, `transition-[height]`, `duration-long`, `outline-none`, `md:ps-[52px]`, `md:text-cta`, `h-10`, `w-[500px]` |
+| Business-page variant | `h-full`, `min-w-12`, `grow`, `bg-transparent`, `px-3`, `focus:outline-none`, `placeholder:text-primary-60`, `disabled:bg-primary-4`, `disabled:text-primary-60`, `disabled:hover:border-primary-12` |
+| Segmented input | `.PtZzUa_segmentedInput`: `height: 1px` (visually hidden radio); checked thumb: `background: var(--segmented-control-thumb-background,var(--color-surface,white))`, `color: var(--color-text-emphasis,var(--color-text,#000944))`, `box-shadow: 0 1px 3px #00094414` |
+| Filter checkbox focus | `box-shadow: inset 0 0 0 999px var(--dotcom-chart-color-menu-item-focus-background)` |
+| Utility note | `light:shadow-splash-chatpgpt-input` |
+
+### Cards / Articles
+
+From `card` component rules (`.uaZ1Ka_panel`, `.kWCCQG_panel`, `.USP2FW_card`):
+
+| Concern | Exact specification |
+|---|---|
+| Border | `1px solid var(--lightningcss-light,#cdcdcd) var(--lightningcss-dark,var(--color-border,var(--color-primary-12)))` |
+| Background | `var(--lightningcss-light,#fff) var(--lightningcss-dark,var(--color-surface-secondary,var(--color-primary-solid-4))` |
+| Text | `var(--lightningcss-light,#000) var(--lightningcss-dark,var(--color-text-emphasis,var(--color-primary-100)))` |
+| Radius | `border-radius: 12px` (panel; `.KbMhjq_card` also 12px; environment cards 8px) |
+| Padding | `padding: 20px` (panel); panels also use `0 24px 24px` / `16px` / `12px` / `20px` padding contexts |
+| Shadow | `.uaZ1Ka_panel`: `0 8px 28px var(--lightningcss-light,#0000001f)var(--lightningcss-dark,#00000073)`; `.kWCCQG_panel`: `0 12px 40px var(--lightningcss-light,#00000026)var(--lightningcss-dark,#0006…)` (radius 10px) |
+| Body type | `font-size: 14px`, `font-weight: 400`, `height: 100%`, `background-color: var(--card-background)` |
+| Card link radius | `.uaZ1Ka_links a` / `.uaZ1Ka_trigger`: `border-radius: 2px` |
+| Card slot utilities | `n64GHG_cardSlot`, `n64GHG_card` |
+| Article card layout (/business) | `relative`, `min-w-0`, `flex`, `flex-col`, `gap-6`, `p-4`, `@md:min-h-68`, `@md:flex-row`, `@md:gap-5`; paragraph: `mt-2 text-p2 text-primary-60 line-clamp-2` |
+| Card figure | `.USP2FW_figure` white `#fff` surface; badge radius `4px`; swatch radius `50%` |
+
+### Footer
+
+| Concern | Exact specification |
+|---|---|
+| Layout | `@container`, `relative`, `z-1`, `mt-30`, `mb-8` (identical on all four crawled pages) |
+| Width | `max-w-container`, `w-full` on contained sections; `mx-auto px-6 md:px-8 lg:max-w-container-desktop` gutters |
+| Meta text | Utility classes `text-meta`, `flex flex-wrap gap-x-3 gap-y-2` used for tag/meta rows |
+| Links | Standard link pill spec (see Primary & Secondary Buttons); eyebrow/meta typography via text tokens |
+
+---
+
+## 7. Strict 1:1 Implementation Rules (Do's & Don'ts)
+
+**Do:**
+
+1. Define OpenAI Sans (with OpenAI Sans Variable Scripts and JP/SC/TC regional fallbacks) as `--font-sans`; set `font-feature-settings: "liga" on, "calt" on`. Use `--font-mono` (SF Mono, Consolas, Liberation Mono, monospace) exactly as stacked, and keep the full `code` stack verbatim: `var(--default-mono-font-family,ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace)`.
+2. Derive all responsive typography from `clamp()` values exactly: `--type-h2-size: clamp(27px, 2.75vw, 38px)` up to `clamp(34px, 4.75vw, 58px)` and the 36px/64px large-breakpoint variants; h1 4rem → `max-lg:text-[clamp(3.4rem,8vw,4rem)]` → `max-md:text-[clamp(2.9rem,12vw,3.4rem)]` with `leading-[0.98]`/`max-md:leading-[1.02]` and `tracking-[-0.01em]`.
+3. Use the adaptive dual-value pattern for any floating panel: `background: var(--lightningcss-light,#fff) var(--lightningcss-dark,var(--color-surface-secondary,var(--color-primary-solid-4)))` and the exact matching border, text-color, and box-shadow strings from Section 6.
+4. Use `--radius-full: 9999px` (`--radius-lg: 1rem`, `--radius-xl: 2rem`, `--radius-sm`) from `:root,:host`, plus the utility radii `rounded-full`, `rounded-[2.5rem]`, `rounded-[8px]`, `rounded-[12px]`, `rounded-[10px]`, `rounded-[4px]`, `rounded-[24px]`, `rounded-[3px]` exactly as assigned in Section 5.
+5. Respect the container widths verbatim: hero copy 910px / lead 650px, chapter header 760px / `p` 830px, article `var(--sci-article-width,1120px)`, content sections 912px, figures 1000px, plus `lg:max-w-container-desktop` with `px-6 md:px-8` gutters.
+6. Implement the nav mask literally: `mask-[linear-gradient(to_right,black,black_calc(100%-1.5rem),transparent_calc(100%-0.5rem),transparent)]` (+ RTL mirror and `nav-desktop:focus-within:mask-none`).
+7. Use container queries (`@container`, `@md:gap-30`, `@md:pe-8`, `@md:mb-10`, `@md:col-start-3`) alongside the exact breakpoints listed in Section 4.
+8. Use focus tokens `focus:outline-primary-44` / `focus:outline-primary-12` and `disabled:` states (`disabled:text-gray-40` / `disabled:bg-primary-4`, `disabled:text-primary-60`) verbatim.
+
+**Don't:**
+
+1. Do not add box-shadows anywhere except floating panels (0 8px 28px / 0 12px 40px variants) and the segmented thumb (`0 1px 3px #00094414`); the reset `--tw-shadow: 0 0 #0000` means all other surfaces are flat.
+2. Do not substitute button/CTA radius: values are exactly `999px`/`rounded-full`/`rounded-[2.5rem]` for pills, 12px/10px/8px for panels and cards, 2px for inner card/link accents — never a single global radius token.
+3. Do not invent accent colors in page chrome. The blue/purple/green/yellow/orange/pink/red hues (`#133463`/`#0c274a` … `#6d1b18` families) are scoped to `.dotcom-chart-theme-scope` data-viz components only; UI chrome uses the `--color-primary-*` alpha/solid scale, white surfaces, `#cdcdcd` hairlines, and `#000944`-anchored ink.
+4. Do not override extracted spacing: use 44/24/22/20/18/16/12/10/8/7/4/3/2px gaps and the 0-reset paddings as measured; do not round `2px 0` or `0 24px 24px` composite paddings.
+5. Do not add hairline borders to buttons beyond the specified `border: 0 solid` on reference-card buttons; do not re-palette the segmented thumb away from `var(--segmented-control-thumb-background,var(--color-surface,white))`.
+6. Do not collapse the chart theme into one palette family; keep separate six-step `ink`/`bounded-fill`/`keyline` sets per hue (blue, purple, green, yellow, orange, pink, red, gray) and the full 24-series `--dotcom-chart-theme-multi-1…24` set exactly.
+7. Do not omit `motion-reduce:transition-none` on nav color transitions or the `duration-fast`, `duration-short`, `duration-250`, `duration-long`, `ease-curve-a` timing utilities on interactive elements.
+8. Do not alter heading semantics: `h1 { font-size: inherit }` and utility `text-h2`/`text-center text-h2 text-primary-100 text-balance max-w-250` patterns govern display sizing; the system-wide `--font-weight-*` scale is 300/400/500/600/700/900 only.
+
+## 8. Agent-Ready Code Tokens (1:1 Parity with CSS & Tailwind)
+
+> Every token below is emitted verbatim from the crawled stylesheet extraction and matches the **CSS / Tailwind** export 1:1.
+
+### Original CSS Custom Properties (`:root` / `.dark`)
+
+```css
+:root {
+  --dotcom-chart-color-background: var(--color-background);
+  --dotcom-chart-color-foreground: var(--color-primary-solid-100);
+  --dotcom-chart-color-muted-foreground: var(--color-primary-solid-60);
+  --dotcom-chart-color-secondary-foreground: var(--color-primary-solid-12);
+  --dotcom-chart-color-control-border: var(--color-primary-12);
+  --dotcom-chart-color-control-border-hover: var(--color-primary-44);
+  --dotcom-chart-color-popover-background: var(--color-tertiary-80);
+  --dotcom-chart-color-menu-item-focus-background: var(--color-primary-4);
+  --dotcom-chart-theme-blue-1-ink: #133463;
+  --dotcom-chart-theme-blue-1-bounded-fill: #173e76;
+  --dotcom-chart-theme-blue-1-keyline: #133463;
+  --dotcom-chart-theme-blue-2-ink: #1f4e94;
+  --dotcom-chart-theme-blue-2-bounded-fill: #2c67c5;
+  --dotcom-chart-theme-blue-2-keyline: #133463;
+  --dotcom-chart-theme-blue-3-ink: #2c67c5;
+  --dotcom-chart-theme-blue-3-bounded-fill: #539af8;
+  --dotcom-chart-theme-blue-3-keyline: #133463;
+  --dotcom-chart-theme-blue-4-ink: #539af8;
+  --dotcom-chart-theme-blue-4-bounded-fill: #a4cdfb;
+  --dotcom-chart-theme-blue-4-keyline: #133463;
+  --dotcom-chart-theme-blue-5-ink: #a4cdfb;
+  --dotcom-chart-theme-blue-5-bounded-fill: #e8f3fe;
+  --dotcom-chart-theme-blue-5-keyline: #133463;
+  --dotcom-chart-theme-blue-6-ink: #e8f3fe;
+  --dotcom-chart-theme-blue-6-bounded-fill: #f6fafe;
+  --dotcom-chart-theme-blue-6-keyline: #133463;
+  --dotcom-chart-theme-purple-1-ink: #3b2366;
+  --dotcom-chart-theme-purple-1-bounded-fill: #4e2f88;
+  --dotcom-chart-theme-purple-1-keyline: #3b2366;
+  --dotcom-chart-theme-purple-2-ink: #4e2f88;
+  --dotcom-chart-theme-purple-2-bounded-fill: #7849d1;
+  --dotcom-chart-theme-purple-2-keyline: #3b2366;
+  --dotcom-chart-theme-purple-3-ink: #7849d1;
+  --dotcom-chart-theme-purple-3-bounded-fill: #a67df2;
+  --dotcom-chart-theme-purple-3-keyline: #3b2366;
+  --dotcom-chart-theme-purple-4-ink: #a67df2;
+  --dotcom-chart-theme-purple-4-bounded-fill: #c9b1f6;
+  --dotcom-chart-theme-purple-4-keyline: #3b2366;
+  --dotcom-chart-theme-purple-5-ink: #c9b1f6;
+  --dotcom-chart-theme-purple-5-bounded-fill: #ede5fc;
+  --dotcom-chart-theme-purple-5-keyline: #3b2366;
+  --dotcom-chart-theme-purple-6-ink: #ede5fc;
+  --dotcom-chart-theme-purple-6-bounded-fill: #f8f5fd;
+  --dotcom-chart-theme-purple-6-keyline: #3b2366;
+  --dotcom-chart-theme-green-1-ink: #14361a;
+  --dotcom-chart-theme-green-1-bounded-fill: #1f4e25;
+  --dotcom-chart-theme-green-1-keyline: #14361a;
+  --dotcom-chart-theme-green-2-ink: #2c6732;
+  --dotcom-chart-theme-green-2-bounded-fill: #3a843f;
+  --dotcom-chart-theme-green-2-keyline: #14361a;
+  --dotcom-chart-theme-green-3-ink: #3a843f;
+  --dotcom-chart-theme-green-3-bounded-fill: #53b559;
+  --dotcom-chart-theme-green-3-keyline: #14361a;
+  --dotcom-chart-theme-green-4-ink: #53b559;
+  --dotcom-chart-theme-green-4-bounded-fill: #9fddb1;
+  --dotcom-chart-theme-green-4-keyline: #14361a;
+  --dotcom-chart-theme-green-5-ink: #83d197;
+  --dotcom-chart-theme-green-5-bounded-fill: #def3e5;
+  --dotcom-chart-theme-green-5-keyline: #14361a;
+  --dotcom-chart-theme-green-6-ink: #c2eace;
+  --dotcom-chart-theme-green-6-bounded-fill: #effaf3;
+  --dotcom-chart-theme-green-6-keyline: #14361a;
+  --dotcom-chart-theme-yellow-1-ink: #734615;
+  --dotcom-chart-theme-yellow-1-bounded-fill: #734615;
+  --dotcom-chart-theme-yellow-1-keyline: #734615;
+  --dotcom-chart-theme-yellow-2-ink: #95611f;
+  --dotcom-chart-theme-yellow-2-bounded-fill: #b8802b;
+  --dotcom-chart-theme-yellow-2-keyline: #734615;
+  --dotcom-chart-theme-yellow-3-ink: #b8802b;
+  --dotcom-chart-theme-yellow-3-bounded-fill: #f6c543;
+  --dotcom-chart-theme-yellow-3-keyline: #734615;
+  --dotcom-chart-theme-yellow-4-ink: #d9a337;
+  --dotcom-chart-theme-yellow-4-bounded-fill: #fae598;
+  --dotcom-chart-theme-yellow-4-keyline: #734615;
+  --dotcom-chart-theme-yellow-5-ink: #f6c543;
+  --dotcom-chart-theme-yellow-5-bounded-fill: #fdf6dc;
+  --dotcom-chart-theme-yellow-5-keyline: #734615;
+  --dotcom-chart-theme-yellow-6-ink: #fae598;
+  --dotcom-chart-theme-yellow-6-bounded-fill: #fefbee;
+  --dotcom-chart-theme-yellow-6-keyline: #734615;
+  --dotcom-chart-theme-orange-1-ink: #45240d;
+  --dotcom-chart-theme-orange-1-bounded-fill: #653218;
+  --dotcom-chart-theme-orange-1-keyline: #45240d;
+  --dotcom-chart-theme-orange-2-ink: #87401d;
+  --dotcom-chart-theme-orange-2-bounded-fill: #ac4f23;
+  --dotcom-chart-theme-orange-2-keyline: #45240d;
+  --dotcom-chart-theme-orange-3-ink: #d25e28;
+  --dotcom-chart-theme-orange-3-bounded-fill: #ee7c37;
+  --dotcom-chart-theme-orange-3-keyline: #45240d;
+  --dotcom-chart-theme-orange-4-ink: #ef8b57;
+  --dotcom-chart-theme-orange-4-bounded-fill: #f4ba96;
+  --dotcom-chart-theme-orange-4-keyline: #45240d;
+  --dotcom-chart-theme-orange-5-ink: #f4ba96;
+  --dotcom-chart-theme-orange-5-bounded-fill: #fbe8db;
+  --dotcom-chart-theme-orange-5-keyline: #45240d;
+  --dotcom-chart-theme-orange-6-ink: #fbe8db;
+  --dotcom-chart-theme-orange-6-bounded-fill: #fdf5f1;
+  --dotcom-chart-theme-orange-6-keyline: #45240d;
+  --dotcom-chart-theme-pink-1-ink: #462132;
+  --dotcom-chart-theme-pink-1-bounded-fill: #663049;
+  --dotcom-chart-theme-pink-1-keyline: #462132;
+  --dotcom-chart-theme-pink-2-ink: #873e60;
+  --dotcom-chart-theme-pink-2-bounded-fill: #ab4f7a;
+  --dotcom-chart-theme-pink-2-keyline: #462132;
+  --dotcom-chart-theme-pink-3-ink: #ab4f7a;
+  --dotcom-chart-theme-pink-3-bounded-fill: #f077af;
+  --dotcom-chart-theme-pink-3-keyline: #462132;
+  --dotcom-chart-theme-pink-4-ink: #f077af;
+  --dotcom-chart-theme-pink-4-bounded-fill: #fbbfd7;
+  --dotcom-chart-theme-pink-4-keyline: #462132;
+  --dotcom-chart-theme-pink-5-ink: #f8a6c8;
+  --dotcom-chart-theme-pink-5-bounded-fill: #fdedf4;
+  --dotcom-chart-theme-pink-5-keyline: #462132;
+  --dotcom-chart-theme-pink-6-ink: #fcd8e7;
+  --dotcom-chart-theme-pink-6-bounded-fill: #fef8fb;
+  --dotcom-chart-theme-pink-6-keyline: #462132;
+  --dotcom-chart-theme-red-1-ink: #6d1b18;
+  --dotcom-chart-theme-red-1-bounded-fill: #92201d;
+  --dotcom-chart-theme-red-1-keyline: #6d1b18;
+  --dotcom-chart-theme-red-2-ink: #92201d;
+  --dotcom-chart-theme-red-2-bounded-fill: #de282f;
+  --dotcom-chart-theme-red-2-keyline: #6d1b18;
+  --dotcom-chart-theme-red-3-ink: #de282f;
+  --dotcom-chart-theme-red-3-bounded-fill: #ff6764;
+  --dotcom-chart-theme-red-3-keyline: #6d1b18;
+  --dotcom-chart-theme-red-4-ink: #ff6764;
+  --dotcom-chart-theme-red-4-bounded-fill: #ffaa9c;
+  --dotcom-chart-theme-red-4-keyline: #6d1b18;
+  --dotcom-chart-theme-red-5-ink: #ffaa9c;
+  --dotcom-chart-theme-red-5-bounded-fill: #ffe5e0;
+  --dotcom-chart-theme-red-5-keyline: #6d1b18;
+  --dotcom-chart-theme-red-6-ink: #ffe5e0;
+  --dotcom-chart-theme-red-6-bounded-fill: #fff4f3;
+  --dotcom-chart-theme-red-6-keyline: #6d1b18;
+  --dotcom-chart-theme-gray-1-ink: #303030;
+  --dotcom-chart-theme-gray-1-bounded-fill: #303030;
+  --dotcom-chart-theme-gray-1-keyline: #303030;
+  --dotcom-chart-theme-gray-2-ink: #414141;
+  --dotcom-chart-theme-gray-2-bounded-fill: #5d5d5d;
+  --dotcom-chart-theme-gray-2-keyline: #303030;
+  --dotcom-chart-theme-gray-3-ink: #5d5d5d;
+  --dotcom-chart-theme-gray-3-bounded-fill: #8f8f8f;
+  --dotcom-chart-theme-gray-3-keyline: #303030;
+  --dotcom-chart-theme-gray-4-ink: #8f8f8f;
+  --dotcom-chart-theme-gray-4-bounded-fill: #cdcdcd;
+  --dotcom-chart-theme-gray-4-keyline: #303030;
+  --dotcom-chart-theme-gray-5-ink: #afafaf;
+  --dotcom-chart-theme-gray-5-bounded-fill: #f3f3f3;
+  --dotcom-chart-theme-gray-5-keyline: #303030;
+  --dotcom-chart-theme-gray-6-ink: #cdcdcd;
+  --dotcom-chart-theme-gray-6-bounded-fill: #f9f9f9;
+  --dotcom-chart-theme-gray-6-keyline: #303030;
+  --dotcom-chart-theme-multi-1-ink: #2c67c5;
+  --dotcom-chart-theme-multi-1-bounded-fill: #539af8;
+  --dotcom-chart-theme-multi-1-keyline: #133463;
+  --dotcom-chart-theme-multi-2-ink: #3a843f;
+  --dotcom-chart-theme-multi-2-bounded-fill: #53b559;
+  --dotcom-chart-theme-multi-2-keyline: #14361a;
+  --dotcom-chart-theme-multi-3-ink: #7849d1;
+  --dotcom-chart-theme-multi-3-bounded-fill: #a67df2;
+  --dotcom-chart-theme-multi-3-keyline: #3b2366;
+  --dotcom-chart-theme-multi-4-ink: #d25e28;
+  --dotcom-chart-theme-multi-4-bounded-fill: #ee7c37;
+  --dotcom-chart-theme-multi-4-keyline: #45240d;
+  --dotcom-chart-theme-multi-5-ink: #ab4f7a;
+  --dotcom-chart-theme-multi-5-bounded-fill: #f077af;
+  --dotcom-chart-theme-multi-5-keyline: #462132;
+  --dotcom-chart-theme-multi-6-ink: #b8802b;
+  --dotcom-chart-theme-multi-6-bounded-fill: #f6c543;
+  --dotcom-chart-theme-multi-6-keyline: #734615;
+  --dotcom-chart-theme-multi-7-ink: #1f4e94;
+  --dotcom-chart-theme-multi-7-bounded-fill: #2c67c5;
+  --dotcom-chart-theme-multi-7-keyline: #133463;
+  --dotcom-chart-theme-multi-8-ink: #2c6732;
+  --dotcom-chart-theme-multi-8-bounded-fill: #3a843f;
+  --dotcom-chart-theme-multi-8-keyline: #14361a;
+  --dotcom-chart-theme-multi-9-ink: #4e2f88;
+  --dotcom-chart-theme-multi-9-bounded-fill: #7849d1;
+  --dotcom-chart-theme-multi-9-keyline: #3b2366;
+  --dotcom-chart-theme-multi-10-ink: #87401d;
+  --dotcom-chart-theme-multi-10-bounded-fill: #ac4f23;
+  --dotcom-chart-theme-multi-10-keyline: #45240d;
+  --dotcom-chart-theme-multi-11-ink: #873e60;
+  --dotcom-chart-theme-multi-11-bounded-fill: #ab4f7a;
+  --dotcom-chart-theme-multi-11-keyline: #462132;
+  --dotcom-chart-theme-multi-12-ink: #95611f;
+  --dotcom-chart-theme-multi-12-bounded-fill: #b8802b;
+  --dotcom-chart-theme-multi-12-keyline: #734615;
+  --dotcom-chart-theme-multi-13-ink: #539af8;
+  --dotcom-chart-theme-multi-13-bounded-fill: #a4cdfb;
+  --dotcom-chart-theme-multi-13-keyline: #133463;
+  --dotcom-chart-theme-multi-14-ink: #53b559;
+  --dotcom-chart-theme-multi-14-bounded-fill: #9fddb1;
+  --dotcom-chart-theme-multi-14-keyline: #14361a;
+  --dotcom-chart-theme-multi-15-ink: #a67df2;
+  --dotcom-chart-theme-multi-15-bounded-fill: #c9b1f6;
+  --dotcom-chart-theme-multi-15-keyline: #3b2366;
+  --dotcom-chart-theme-multi-16-ink: #ef8b57;
+  --dotcom-chart-theme-multi-16-bounded-fill: #f4ba96;
+  --dotcom-chart-theme-multi-16-keyline: #45240d;
+  --dotcom-chart-theme-multi-17-ink: #f077af;
+  --dotcom-chart-theme-multi-17-bounded-fill: #fbbfd7;
+  --dotcom-chart-theme-multi-17-keyline: #462132;
+  --dotcom-chart-theme-multi-18-ink: #d9a337;
+  --dotcom-chart-theme-multi-18-bounded-fill: #fae598;
+  --dotcom-chart-theme-multi-18-keyline: #734615;
+  --dotcom-chart-theme-multi-19-ink: #de282f;
+  --dotcom-chart-theme-multi-19-bounded-fill: #ff6764;
+  --dotcom-chart-theme-multi-19-keyline: #6d1b18;
+  --dotcom-chart-theme-multi-20-ink: #92201d;
+  --dotcom-chart-theme-multi-20-bounded-fill: #de282f;
+  --dotcom-chart-theme-multi-20-keyline: #6d1b18;
+  --dotcom-chart-theme-multi-21-ink: #ff6764;
+  --dotcom-chart-theme-multi-21-bounded-fill: #ffaa9c;
+  --dotcom-chart-theme-multi-21-keyline: #6d1b18;
+  --dotcom-chart-theme-multi-22-ink: #5d5d5d;
+  --dotcom-chart-theme-multi-22-bounded-fill: #8f8f8f;
+  --dotcom-chart-theme-multi-22-keyline: #303030;
+  --dotcom-chart-theme-multi-23-ink: #414141;
+  --dotcom-chart-theme-multi-23-bounded-fill: #5d5d5d;
+  --dotcom-chart-theme-multi-23-keyline: #303030;
+  --dotcom-chart-theme-multi-24-ink: #8f8f8f;
+  --dotcom-chart-theme-multi-24-bounded-fill: #cdcdcd;
+  --dotcom-chart-theme-multi-24-keyline: #303030;
+  --reference-surface: #fff;
+  --extracted-font-sans: 'clamp(34px', sans-serif;
+  --extracted-font-display: '4.75vw', sans-serif;
+  --extracted-font-3: '58px)', sans-serif;
+  --extracted-font-4: '14px', sans-serif;
+  --extracted-font-5: 'inherit)', sans-serif;
+  --extracted-font-6: '16px', sans-serif;
+  --extracted-font-7: '64px)', sans-serif;
+  --extracted-font-8: '36px)', sans-serif;
+  --extracted-font-9: 'clamp(27px', sans-serif;
+  --extracted-font-10: '2.75vw', sans-serif;
+  --extracted-font-11: '38px)', sans-serif;
+  --extracted-font-12: 'SF Mono', sans-serif;
+  --extracted-font-13: 'Consolas', sans-serif;
+  --extracted-font-14: 'Liberation Mono', sans-serif;
+  --extracted-font-15: 'monospace)', sans-serif;
+  --extracted-font-16: '700)', sans-serif;
+  --extracted-font-17: '500)', sans-serif;
+  --extracted-font-18: '600)', sans-serif;
+  --extracted-font-19: 'Arial', sans-serif;
+  --extracted-font-20: 'Helvetica', sans-serif;
+  --extracted-font-21: 'OpenAI Sans', sans-serif;
+  --extracted-font-22: 'OpenAI Sans Variable Scripts', sans-serif;
+  --extracted-font-23: '300', sans-serif;
+  --extracted-font-24: '400', sans-serif;
+  --extracted-font-25: '500', sans-serif;
+  --extracted-font-26: '600', sans-serif;
+  --extracted-font-27: '700', sans-serif;
+  --extracted-font-28: '900', sans-serif;
+  --extracted-font-29: 'liga" on', sans-serif;
+  --extracted-font-30: 'calt" on', sans-serif;
+  --extracted-font-31: 'LF Serif', sans-serif;
+  --extracted-font-32: 'Apple Color Emoji', sans-serif;
+  --extracted-font-33: 'Segoe UI Emoji', sans-serif;
+  --extracted-font-34: 'Segoe UI Symbol', sans-serif;
+  --extracted-font-35: 'Noto Color Emoji")', sans-serif;
+  --extracted-font-36: 'SFMono-Regular', sans-serif;
+  --extracted-font-37: 'Menlo', sans-serif;
+  --extracted-font-38: 'Monaco', sans-serif;
+  --extracted-font-39: 'Courier New', sans-serif;
+  --extracted-font-40: 'OpenAI Sans JP', sans-serif;
+  --extracted-font-41: 'OpenAI Sans SC', sans-serif;
+  --extracted-font-42: 'OpenAI Sans TC', sans-serif;
+  --extracted-radius-1: 50%;
+  --extracted-radius-2: 2px;
+  --extracted-radius-3: var(--infra-radius);
+  --segment-radius: 8px;
+  --extracted-radius-8: 4px;
+  --extracted-radius-9: 24px;
+  --extracted-radius-10: 3px;
+  --extracted-radius-11: var(--radius-full,9999px);
+  --extracted-radius-12: 9999px;
+  --radius-lg: 1rem;
+  --radius-xl: 2rem;
+  --extracted-radius-15: var(--radius-full);
+  --extracted-radius-16: var(--radius-sm);
+  --extracted-shadow-1: inset 0 0 0 999px transparent;
+  --extracted-shadow-2: inset 0 0 0 999px var(--dotcom-chart-color-menu-item-focus-background);
+  --tw-shadow: 0 0 #0000;
+  --extracted-shadow-4: 0 2px 8px rgb(0 0 0 / 12%), inset 0 0 0 999px transparent;
+  --extracted-shadow-5: 0 2px 8px rgb(0 0 0 / 12%), inset 0 0 0 999px var(--dotcom-chart-color-menu-item-focus-background);
+  --tw-shadow-alpha: 100%;
+  --tw-drop-shadow: initial;
+  --extracted-shadow-8: 0 1px 3px #00094414;
+  --extracted-shadow-9: 0 8px 28px var(--lightningcss-light,#0000001f)var(--lightningcss-dark,#00000073);
+  --extracted-shadow-10: 0 12px 40px var(--lightningcss-light,#00000026)var(--lightningcss-dark,#0006);
+  --extracted-space-padding-1: 0;
+  --extracted-space-padding-block-2: 0;
+  --extracted-space-gap-3: 8px;
+  --extracted-space-gap-4: 4px;
+  --extracted-space-gap-5: 12px;
+  --extracted-space-gap-6: 10px;
+  --extracted-space-gap-7: 16px;
+  --extracted-space-padding-8: 10px;
+  --extracted-space-gap-9: 18px;
+  --extracted-space-gap-10: 2px;
+  --extracted-space-padding-11: 3px;
+  --extracted-space-padding-12: 2px 0;
+  --extracted-space-padding-13: 20px;
+  --extracted-space-padding-14: 16px;
+  --extracted-space-gap-15: 24px;
+  --extracted-space-gap-16: 22px;
+  --extracted-space-padding-17: 12px;
+  --extracted-space-gap-18: 7px;
+  --extracted-space-gap-19: 44px;
+  --extracted-space-padding-20: 0 24px 24px;
+}
+
+.dark {
+  --dotcom-chart-theme-blue-1-ink: #e8f3fe;
+  --dotcom-chart-theme-purple-1-ink: #ede5fc;
+  --dotcom-chart-theme-green-1-ink: #def3e5;
+  --dotcom-chart-theme-yellow-1-ink: #fdf6dc;
+  --dotcom-chart-theme-orange-1-ink: #fbe8db;
+  --dotcom-chart-theme-pink-1-ink: #fdedf4;
+  --dotcom-chart-theme-red-1-ink: #ffe5e0;
+  --dotcom-chart-theme-gray-1-ink: #f9f9f9;
+  --dotcom-chart-theme-blue-2-ink: #a4cdfb;
+  --dotcom-chart-theme-purple-3-bounded-fill: #a67df2;
+  --dotcom-chart-theme-green-2-ink: #9fddb1;
+  --dotcom-chart-theme-yellow-2-ink: #fae598;
+  --dotcom-chart-theme-yellow-3-ink: #f6c543;
+  --dotcom-chart-theme-orange-2-ink: #f4ba96;
+  --dotcom-chart-theme-pink-3-bounded-fill: #cf6194;
+  --dotcom-chart-theme-red-2-ink: #ffaa9c;
+  --dotcom-chart-theme-red-3-ink: #ff6764;
+  --dotcom-chart-theme-gray-2-ink: #cdcdcd;
+  --dotcom-chart-theme-gray-3-bounded-fill: #8f8f8f;
+  --dotcom-chart-theme-blue-4-bounded-fill: #2c67c5;
+  --dotcom-chart-theme-purple-4-bounded-fill: #7849d1;
+  --dotcom-chart-theme-green-4-bounded-fill: #3a843f;
+  --dotcom-chart-theme-yellow-4-bounded-fill: #b8802b;
+  --dotcom-chart-theme-orange-4-bounded-fill: #ac4f23;
+  --dotcom-chart-theme-pink-4-bounded-fill: #873e60;
+  --dotcom-chart-theme-gray-4-bounded-fill: #5d5d5d;
+}
+```
+
+### Tailwind CSS v4 (`@theme`)
+
+```css
+@theme {
+  --color-dotcom-chart-theme-blue-1-ink-dark: #e8f3fe;
+  --color-dotcom-chart-theme-purple-1-ink-dark: #ede5fc;
+  --color-dotcom-chart-theme-green-1-ink-dark: #def3e5;
+  --color-dotcom-chart-theme-yellow-1-ink-dark: #fdf6dc;
+  --color-dotcom-chart-theme-orange-1-ink-dark: #fbe8db;
+  --color-dotcom-chart-theme-pink-1-ink-dark: #fdedf4;
+  --color-dotcom-chart-theme-red-1-ink-dark: #ffe5e0;
+  --color-dotcom-chart-theme-gray-1-ink-dark: #f9f9f9;
+  --color-dotcom-chart-theme-gray-1-ink: #303030;
+  --color-dotcom-chart-theme-yellow-1-ink: #734615;
+  --color-dotcom-chart-theme-blue-1-ink: #133463;
+  --color-dotcom-chart-theme-purple-1-ink: #3b2366;
+  --color-dotcom-chart-theme-green-1-ink: #14361a;
+  --color-dotcom-chart-theme-orange-1-ink: #45240d;
+  --color-dotcom-chart-theme-pink-1-ink: #462132;
+  --color-dotcom-chart-theme-red-1-ink: #6d1b18;
+  --color-reference-surface: #fff;
+  --color-dotcom-chart-theme-blue-2-ink-dark: #a4cdfb;
+  --color-dotcom-chart-theme-purple-3-bounded-fill-dark: #a67df2;
+  --color-dotcom-chart-theme-green-2-ink-dark: #9fddb1;
+  --color-dotcom-chart-theme-yellow-2-ink-dark: #fae598;
+  --color-dotcom-chart-theme-yellow-3-ink-dark: #f6c543;
+  --color-dotcom-chart-theme-orange-2-ink-dark: #f4ba96;
+  --color-dotcom-chart-theme-pink-3-bounded-fill-dark: #cf6194;
+  --color-dotcom-chart-theme-red-2-ink-dark: #ffaa9c;
+  --color-dotcom-chart-theme-red-3-ink-dark: #ff6764;
+  --color-dotcom-chart-theme-gray-2-ink-dark: #cdcdcd;
+  --color-dotcom-chart-theme-gray-3-bounded-fill-dark: #8f8f8f;
+  --color-dotcom-chart-theme-blue-4-bounded-fill-dark: #2c67c5;
+  --color-dotcom-chart-theme-purple-4-bounded-fill-dark: #7849d1;
+  --color-dotcom-chart-theme-green-4-bounded-fill-dark: #3a843f;
+  --color-dotcom-chart-theme-yellow-4-bounded-fill-dark: #b8802b;
+  --color-dotcom-chart-theme-orange-4-bounded-fill-dark: #ac4f23;
+  --color-dotcom-chart-theme-pink-4-bounded-fill-dark: #873e60;
+  --color-dotcom-chart-theme-gray-4-bounded-fill-dark: #5d5d5d;
+  --color-dotcom-chart-theme-gray-3-bounded-fill: #8f8f8f;
+  --color-dotcom-chart-theme-gray-2-bounded-fill: #5d5d5d;
+  --color-dotcom-chart-theme-green-3-bounded-fill: #53b559;
+  --color-dotcom-chart-theme-blue-2-bounded-fill: #2c67c5;
+  --color-dotcom-chart-theme-blue-3-bounded-fill: #539af8;
+  --color-dotcom-chart-theme-purple-2-bounded-fill: #7849d1;
+  --color-dotcom-chart-theme-purple-3-bounded-fill: #a67df2;
+  --color-dotcom-chart-theme-green-2-bounded-fill: #3a843f;
+  --color-dotcom-chart-theme-yellow-2-bounded-fill: #b8802b;
+  --color-dotcom-chart-theme-pink-2-bounded-fill: #ab4f7a;
+  --color-dotcom-chart-theme-pink-3-bounded-fill: #f077af;
+  --color-dotcom-chart-theme-red-2-bounded-fill: #de282f;
+  --color-dotcom-chart-theme-red-3-bounded-fill: #ff6764;
+  --font-sans: "clamp(34px", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "4.75vw", ui-sans-serif, system-ui, sans-serif;
+  --font-family-3: "58px)", ui-sans-serif, system-ui, sans-serif;
+  --font-family-4: "14px", ui-sans-serif, system-ui, sans-serif;
+  --font-family-5: "inherit)", ui-sans-serif, system-ui, sans-serif;
+  --font-family-6: "16px", ui-sans-serif, system-ui, sans-serif;
+  --font-family-7: "64px)", ui-sans-serif, system-ui, sans-serif;
+  --font-family-8: "36px)", ui-sans-serif, system-ui, sans-serif;
+  --font-family-9: "clamp(27px", ui-sans-serif, system-ui, sans-serif;
+  --font-family-10: "2.75vw", ui-sans-serif, system-ui, sans-serif;
+  --font-family-11: "38px)", ui-sans-serif, system-ui, sans-serif;
+  --font-family-12: "SF Mono", ui-sans-serif, system-ui, sans-serif;
+  --font-family-13: "Consolas", ui-sans-serif, system-ui, sans-serif;
+  --font-family-14: "Liberation Mono", ui-sans-serif, system-ui, sans-serif;
+  --font-family-15: "monospace)", ui-sans-serif, system-ui, sans-serif;
+  --font-family-16: "700)", ui-sans-serif, system-ui, sans-serif;
+  --font-family-17: "500)", ui-sans-serif, system-ui, sans-serif;
+  --font-family-18: "600)", ui-sans-serif, system-ui, sans-serif;
+  --font-family-19: "Arial", ui-sans-serif, system-ui, sans-serif;
+  --font-family-20: "Helvetica", ui-sans-serif, system-ui, sans-serif;
+  --font-family-21: "OpenAI Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-family-22: "OpenAI Sans Variable Scripts", ui-sans-serif, system-ui, sans-serif;
+  --font-family-23: "300", ui-sans-serif, system-ui, sans-serif;
+  --font-family-24: "400", ui-sans-serif, system-ui, sans-serif;
+  --font-family-25: "500", ui-sans-serif, system-ui, sans-serif;
+  --font-family-26: "600", ui-sans-serif, system-ui, sans-serif;
+  --font-family-27: "700", ui-sans-serif, system-ui, sans-serif;
+  --font-family-28: "900", ui-sans-serif, system-ui, sans-serif;
+  --font-family-29: "liga" on", ui-sans-serif, system-ui, sans-serif;
+  --font-family-30: "calt" on", ui-sans-serif, system-ui, sans-serif;
+  --font-family-31: "LF Serif", ui-sans-serif, system-ui, sans-serif;
+  --font-family-32: "Apple Color Emoji", ui-sans-serif, system-ui, sans-serif;
+  --font-family-33: "Segoe UI Emoji", ui-sans-serif, system-ui, sans-serif;
+  --font-family-34: "Segoe UI Symbol", ui-sans-serif, system-ui, sans-serif;
+  --font-family-35: "Noto Color Emoji")", ui-sans-serif, system-ui, sans-serif;
+  --font-family-36: "SFMono-Regular", ui-sans-serif, system-ui, sans-serif;
+  --font-family-37: "Menlo", ui-sans-serif, system-ui, sans-serif;
+  --font-family-38: "Monaco", ui-sans-serif, system-ui, sans-serif;
+  --font-family-39: "Courier New", ui-sans-serif, system-ui, sans-serif;
+  --font-family-40: "OpenAI Sans JP", ui-sans-serif, system-ui, sans-serif;
+  --font-family-41: "OpenAI Sans SC", ui-sans-serif, system-ui, sans-serif;
+  --font-family-42: "OpenAI Sans TC", ui-sans-serif, system-ui, sans-serif;
+  --radius-1: 50%;
+  --radius-2: 2px;
+  --radius-3: var(--infra-radius);
+  --radius-segment-radius: 8px;
+  --radius-8: 4px;
+  --radius-9: 24px;
+  --radius-10: 3px;
+  --radius-11: var(--radius-full,9999px);
+  --radius-12: 9999px;
+  --radius-lg: 1rem;
+  --radius-xl: 2rem;
+  --radius-15: var(--radius-full);
+  --radius-16: var(--radius-sm);
+  --shadow-1: inset 0 0 0 999px transparent;
+  --shadow-2: inset 0 0 0 999px var(--dotcom-chart-color-menu-item-focus-background);
+  --shadow-tw-shadow: 0 0 #0000;
+  --shadow-4: 0 2px 8px rgb(0 0 0 / 12%), inset 0 0 0 999px transparent;
+  --shadow-5: 0 2px 8px rgb(0 0 0 / 12%), inset 0 0 0 999px var(--dotcom-chart-color-menu-item-focus-background);
+  --shadow-tw-shadow-alpha: 100%;
+  --shadow-tw-drop-shadow: initial;
+  --shadow-8: 0 1px 3px #00094414;
+  --shadow-9: 0 8px 28px var(--lightningcss-light,#0000001f)var(--lightningcss-dark,#00000073);
+  --shadow-10: 0 12px 40px var(--lightningcss-light,#00000026)var(--lightningcss-dark,#0006);
+  --spacing-padding-1: 0;
+  --spacing-padding-block-2: 0;
+  --spacing-gap-3: 8px;
+  --spacing-gap-4: 4px;
+  --spacing-gap-5: 12px;
+  --spacing-gap-6: 10px;
+  --spacing-gap-7: 16px;
+  --spacing-padding-8: 10px;
+  --spacing-gap-9: 18px;
+  --spacing-gap-10: 2px;
+  --spacing-padding-11: 3px;
+  --spacing-padding-12: 2px 0;
+  --spacing-padding-13: 20px;
+  --spacing-padding-14: 16px;
+  --spacing-gap-15: 24px;
+  --spacing-gap-16: 22px;
+  --spacing-padding-17: 12px;
+  --spacing-gap-18: 7px;
+  --spacing-gap-19: 44px;
+  --spacing-padding-20: 0 24px 24px;
+  --dotcom-chart-color-background: var(--color-background);
+  --dotcom-chart-color-foreground: var(--color-primary-solid-100);
+  --dotcom-chart-color-muted-foreground: var(--color-primary-solid-60);
+  --dotcom-chart-color-secondary-foreground: var(--color-primary-solid-12);
+  --dotcom-chart-color-control-border: var(--color-primary-12);
+  --dotcom-chart-color-control-border-hover: var(--color-primary-44);
+  --dotcom-chart-color-popover-background: var(--color-tertiary-80);
+  --dotcom-chart-color-menu-item-focus-background: var(--color-primary-4);
+  --dotcom-chart-theme-blue-1-ink: #133463;
+  --dotcom-chart-theme-blue-1-bounded-fill: #173e76;
+  --dotcom-chart-theme-blue-1-keyline: #133463;
+  --dotcom-chart-theme-blue-2-ink: #1f4e94;
+  --dotcom-chart-theme-blue-2-bounded-fill: #2c67c5;
+  --dotcom-chart-theme-blue-2-keyline: #133463;
+  --dotcom-chart-theme-blue-3-ink: #2c67c5;
+  --dotcom-chart-theme-blue-3-bounded-fill: #539af8;
+  --dotcom-chart-theme-blue-3-keyline: #133463;
+  --dotcom-chart-theme-blue-4-ink: #539af8;
+  --dotcom-chart-theme-blue-4-bounded-fill: #a4cdfb;
+  --dotcom-chart-theme-blue-4-keyline: #133463;
+  --dotcom-chart-theme-blue-5-ink: #a4cdfb;
+  --dotcom-chart-theme-blue-5-bounded-fill: #e8f3fe;
+  --dotcom-chart-theme-blue-5-keyline: #133463;
+  --dotcom-chart-theme-blue-6-ink: #e8f3fe;
+  --dotcom-chart-theme-blue-6-bounded-fill: #f6fafe;
+  --dotcom-chart-theme-blue-6-keyline: #133463;
+  --dotcom-chart-theme-purple-1-ink: #3b2366;
+  --dotcom-chart-theme-purple-1-bounded-fill: #4e2f88;
+  --dotcom-chart-theme-purple-1-keyline: #3b2366;
+  --dotcom-chart-theme-purple-2-ink: #4e2f88;
+  --dotcom-chart-theme-purple-2-bounded-fill: #7849d1;
+  --dotcom-chart-theme-purple-2-keyline: #3b2366;
+  --dotcom-chart-theme-purple-3-ink: #7849d1;
+  --dotcom-chart-theme-purple-3-bounded-fill: #a67df2;
+  --dotcom-chart-theme-purple-3-keyline: #3b2366;
+  --dotcom-chart-theme-purple-4-ink: #a67df2;
+  --dotcom-chart-theme-purple-4-bounded-fill: #c9b1f6;
+  --dotcom-chart-theme-purple-4-keyline: #3b2366;
+  --dotcom-chart-theme-purple-5-ink: #c9b1f6;
+  --dotcom-chart-theme-purple-5-bounded-fill: #ede5fc;
+  --dotcom-chart-theme-purple-5-keyline: #3b2366;
+  --dotcom-chart-theme-purple-6-ink: #ede5fc;
+  --dotcom-chart-theme-purple-6-bounded-fill: #f8f5fd;
+  --dotcom-chart-theme-purple-6-keyline: #3b2366;
+  --dotcom-chart-theme-green-1-ink: #14361a;
+  --dotcom-chart-theme-green-1-bounded-fill: #1f4e25;
+  --dotcom-chart-theme-green-1-keyline: #14361a;
+  --dotcom-chart-theme-green-2-ink: #2c6732;
+  --dotcom-chart-theme-green-2-bounded-fill: #3a843f;
+  --dotcom-chart-theme-green-2-keyline: #14361a;
+  --dotcom-chart-theme-green-3-ink: #3a843f;
+  --dotcom-chart-theme-green-3-bounded-fill: #53b559;
+  --dotcom-chart-theme-green-3-keyline: #14361a;
+  --dotcom-chart-theme-green-4-ink: #53b559;
+  --dotcom-chart-theme-green-4-bounded-fill: #9fddb1;
+  --dotcom-chart-theme-green-4-keyline: #14361a;
+  --dotcom-chart-theme-green-5-ink: #83d197;
+  --dotcom-chart-theme-green-5-bounded-fill: #def3e5;
+  --dotcom-chart-theme-green-5-keyline: #14361a;
+  --dotcom-chart-theme-green-6-ink: #c2eace;
+  --dotcom-chart-theme-green-6-bounded-fill: #effaf3;
+  --dotcom-chart-theme-green-6-keyline: #14361a;
+  --dotcom-chart-theme-yellow-1-ink: #734615;
+  --dotcom-chart-theme-yellow-1-bounded-fill: #734615;
+  --dotcom-chart-theme-yellow-1-keyline: #734615;
+  --dotcom-chart-theme-yellow-2-ink: #95611f;
+  --dotcom-chart-theme-yellow-2-bounded-fill: #b8802b;
+  --dotcom-chart-theme-yellow-2-keyline: #734615;
+  --dotcom-chart-theme-yellow-3-ink: #b8802b;
+  --dotcom-chart-theme-yellow-3-bounded-fill: #f6c543;
+  --dotcom-chart-theme-yellow-3-keyline: #734615;
+  --dotcom-chart-theme-yellow-4-ink: #d9a337;
+  --dotcom-chart-theme-yellow-4-bounded-fill: #fae598;
+  --dotcom-chart-theme-yellow-4-keyline: #734615;
+  --dotcom-chart-theme-yellow-5-ink: #f6c543;
+  --dotcom-chart-theme-yellow-5-bounded-fill: #fdf6dc;
+  --dotcom-chart-theme-yellow-5-keyline: #734615;
+  --dotcom-chart-theme-yellow-6-ink: #fae598;
+  --dotcom-chart-theme-yellow-6-bounded-fill: #fefbee;
+  --dotcom-chart-theme-yellow-6-keyline: #734615;
+  --dotcom-chart-theme-orange-1-ink: #45240d;
+  --dotcom-chart-theme-orange-1-bounded-fill: #653218;
+  --dotcom-chart-theme-orange-1-keyline: #45240d;
+  --dotcom-chart-theme-orange-2-ink: #87401d;
+  --dotcom-chart-theme-orange-2-bounded-fill: #ac4f23;
+  --dotcom-chart-theme-orange-2-keyline: #45240d;
+  --dotcom-chart-theme-orange-3-ink: #d25e28;
+  --dotcom-chart-theme-orange-3-bounded-fill: #ee7c37;
+  --dotcom-chart-theme-orange-3-keyline: #45240d;
+  --dotcom-chart-theme-orange-4-ink: #ef8b57;
+  --dotcom-chart-theme-orange-4-bounded-fill: #f4ba96;
+  --dotcom-chart-theme-orange-4-keyline: #45240d;
+  --dotcom-chart-theme-orange-5-ink: #f4ba96;
+  --dotcom-chart-theme-orange-5-bounded-fill: #fbe8db;
+  --dotcom-chart-theme-orange-5-keyline: #45240d;
+  --dotcom-chart-theme-orange-6-ink: #fbe8db;
+  --dotcom-chart-theme-orange-6-bounded-fill: #fdf5f1;
+  --dotcom-chart-theme-orange-6-keyline: #45240d;
+  --dotcom-chart-theme-pink-1-ink: #462132;
+  --dotcom-chart-theme-pink-1-bounded-fill: #663049;
+  --dotcom-chart-theme-pink-1-keyline: #462132;
+  --dotcom-chart-theme-pink-2-ink: #873e60;
+  --dotcom-chart-theme-pink-2-bounded-fill: #ab4f7a;
+  --dotcom-chart-theme-pink-2-keyline: #462132;
+  --dotcom-chart-theme-pink-3-ink: #ab4f7a;
+  --dotcom-chart-theme-pink-3-bounded-fill: #f077af;
+  --dotcom-chart-theme-pink-3-keyline: #462132;
+  --dotcom-chart-theme-pink-4-ink: #f077af;
+  --dotcom-chart-theme-pink-4-bounded-fill: #fbbfd7;
+  --dotcom-chart-theme-pink-4-keyline: #462132;
+  --dotcom-chart-theme-pink-5-ink: #f8a6c8;
+  --dotcom-chart-theme-pink-5-bounded-fill: #fdedf4;
+  --dotcom-chart-theme-pink-5-keyline: #462132;
+  --dotcom-chart-theme-pink-6-ink: #fcd8e7;
+  --dotcom-chart-theme-pink-6-bounded-fill: #fef8fb;
+  --dotcom-chart-theme-pink-6-keyline: #462132;
+  --dotcom-chart-theme-red-1-ink: #6d1b18;
+  --dotcom-chart-theme-red-1-bounded-fill: #92201d;
+  --dotcom-chart-theme-red-1-keyline: #6d1b18;
+  --dotcom-chart-theme-red-2-ink: #92201d;
+  --dotcom-chart-theme-red-2-bounded-fill: #de282f;
+  --dotcom-chart-theme-red-2-keyline: #6d1b18;
+  --dotcom-chart-theme-red-3-ink: #de282f;
+  --dotcom-chart-theme-red-3-bounded-fill: #ff6764;
+  --dotcom-chart-theme-red-3-keyline: #6d1b18;
+  --dotcom-chart-theme-red-4-ink: #ff6764;
+  --dotcom-chart-theme-red-4-bounded-fill: #ffaa9c;
+  --dotcom-chart-theme-red-4-keyline: #6d1b18;
+  --dotcom-chart-theme-red-5-ink: #ffaa9c;
+  --dotcom-chart-theme-red-5-bounded-fill: #ffe5e0;
+  --dotcom-chart-theme-red-5-keyline: #6d1b18;
+  --dotcom-chart-theme-red-6-ink: #ffe5e0;
+  --dotcom-chart-theme-red-6-bounded-fill: #fff4f3;
+  --dotcom-chart-theme-red-6-keyline: #6d1b18;
+  --dotcom-chart-theme-gray-1-ink: #303030;
+  --dotcom-chart-theme-gray-1-bounded-fill: #303030;
+  --dotcom-chart-theme-gray-1-keyline: #303030;
+  --dotcom-chart-theme-gray-2-ink: #414141;
+  --dotcom-chart-theme-gray-2-bounded-fill: #5d5d5d;
+  --dotcom-chart-theme-gray-2-keyline: #303030;
+  --dotcom-chart-theme-gray-3-ink: #5d5d5d;
+  --dotcom-chart-theme-gray-3-bounded-fill: #8f8f8f;
+  --dotcom-chart-theme-gray-3-keyline: #303030;
+  --dotcom-chart-theme-gray-4-ink: #8f8f8f;
+  --dotcom-chart-theme-gray-4-bounded-fill: #cdcdcd;
+  --dotcom-chart-theme-gray-4-keyline: #303030;
+  --dotcom-chart-theme-gray-5-ink: #afafaf;
+  --dotcom-chart-theme-gray-5-bounded-fill: #f3f3f3;
+  --dotcom-chart-theme-gray-5-keyline: #303030;
+  --dotcom-chart-theme-gray-6-ink: #cdcdcd;
+  --dotcom-chart-theme-gray-6-bounded-fill: #f9f9f9;
+  --dotcom-chart-theme-gray-6-keyline: #303030;
+  --dotcom-chart-theme-multi-1-ink: #2c67c5;
+  --dotcom-chart-theme-multi-1-bounded-fill: #539af8;
+  --dotcom-chart-theme-multi-1-keyline: #133463;
+  --dotcom-chart-theme-multi-2-ink: #3a843f;
+  --dotcom-chart-theme-multi-2-bounded-fill: #53b559;
+  --dotcom-chart-theme-multi-2-keyline: #14361a;
+  --dotcom-chart-theme-multi-3-ink: #7849d1;
+  --dotcom-chart-theme-multi-3-bounded-fill: #a67df2;
+  --dotcom-chart-theme-multi-3-keyline: #3b2366;
+  --dotcom-chart-theme-multi-4-ink: #d25e28;
+  --dotcom-chart-theme-multi-4-bounded-fill: #ee7c37;
+  --dotcom-chart-theme-multi-4-keyline: #45240d;
+  --dotcom-chart-theme-multi-5-ink: #ab4f7a;
+  --dotcom-chart-theme-multi-5-bounded-fill: #f077af;
+  --dotcom-chart-theme-multi-5-keyline: #462132;
+  --dotcom-chart-theme-multi-6-ink: #b8802b;
+  --dotcom-chart-theme-multi-6-bounded-fill: #f6c543;
+  --dotcom-chart-theme-multi-6-keyline: #734615;
+  --dotcom-chart-theme-multi-7-ink: #1f4e94;
+  --dotcom-chart-theme-multi-7-bounded-fill: #2c67c5;
+  --dotcom-chart-theme-multi-7-keyline: #133463;
+  --dotcom-chart-theme-multi-8-ink: #2c6732;
+  --dotcom-chart-theme-multi-8-bounded-fill: #3a843f;
+  --dotcom-chart-theme-multi-8-keyline: #14361a;
+  --dotcom-chart-theme-multi-9-ink: #4e2f88;
+  --dotcom-chart-theme-multi-9-bounded-fill: #7849d1;
+  --dotcom-chart-theme-multi-9-keyline: #3b2366;
+  --dotcom-chart-theme-multi-10-ink: #87401d;
+  --dotcom-chart-theme-multi-10-bounded-fill: #ac4f23;
+  --dotcom-chart-theme-multi-10-keyline: #45240d;
+  --dotcom-chart-theme-multi-11-ink: #873e60;
+  --dotcom-chart-theme-multi-11-bounded-fill: #ab4f7a;
+  --dotcom-chart-theme-multi-11-keyline: #462132;
+  --dotcom-chart-theme-multi-12-ink: #95611f;
+  --dotcom-chart-theme-multi-12-bounded-fill: #b8802b;
+  --dotcom-chart-theme-multi-12-keyline: #734615;
+  --dotcom-chart-theme-multi-13-ink: #539af8;
+  --dotcom-chart-theme-multi-13-bounded-fill: #a4cdfb;
+  --dotcom-chart-theme-multi-13-keyline: #133463;
+  --dotcom-chart-theme-multi-14-ink: #53b559;
+  --dotcom-chart-theme-multi-14-bounded-fill: #9fddb1;
+  --dotcom-chart-theme-multi-14-keyline: #14361a;
+  --dotcom-chart-theme-multi-15-ink: #a67df2;
+  --dotcom-chart-theme-multi-15-bounded-fill: #c9b1f6;
+  --dotcom-chart-theme-multi-15-keyline: #3b2366;
+  --dotcom-chart-theme-multi-16-ink: #ef8b57;
+  --dotcom-chart-theme-multi-16-bounded-fill: #f4ba96;
+  --dotcom-chart-theme-multi-16-keyline: #45240d;
+  --dotcom-chart-theme-multi-17-ink: #f077af;
+  --dotcom-chart-theme-multi-17-bounded-fill: #fbbfd7;
+  --dotcom-chart-theme-multi-17-keyline: #462132;
+  --dotcom-chart-theme-multi-18-ink: #d9a337;
+  --dotcom-chart-theme-multi-18-bounded-fill: #fae598;
+  --dotcom-chart-theme-multi-18-keyline: #734615;
+  --dotcom-chart-theme-multi-19-ink: #de282f;
+  --dotcom-chart-theme-multi-19-bounded-fill: #ff6764;
+  --dotcom-chart-theme-multi-19-keyline: #6d1b18;
+  --dotcom-chart-theme-multi-20-ink: #92201d;
+  --dotcom-chart-theme-multi-20-bounded-fill: #de282f;
+  --dotcom-chart-theme-multi-20-keyline: #6d1b18;
+  --dotcom-chart-theme-multi-21-ink: #ff6764;
+  --dotcom-chart-theme-multi-21-bounded-fill: #ffaa9c;
+  --dotcom-chart-theme-multi-21-keyline: #6d1b18;
+  --dotcom-chart-theme-multi-22-ink: #5d5d5d;
+  --dotcom-chart-theme-multi-22-bounded-fill: #8f8f8f;
+  --dotcom-chart-theme-multi-22-keyline: #303030;
+  --dotcom-chart-theme-multi-23-ink: #414141;
+  --dotcom-chart-theme-multi-23-bounded-fill: #5d5d5d;
+  --dotcom-chart-theme-multi-23-keyline: #303030;
+  --dotcom-chart-theme-multi-24-ink: #8f8f8f;
+  --dotcom-chart-theme-multi-24-bounded-fill: #cdcdcd;
+  --dotcom-chart-theme-multi-24-keyline: #303030;
+}
+```
+
+## 9. AI Agent System Prompt & Design Discipline (1:1 Clone Enforcement)
+
+Use the following system prompt verbatim whenever instructing an AI coding agent to implement, clone, or modify UI from this `DESIGN.md`. It enforces a strict, indistinguishable **1:1 literal reproduction** of **OpenAI** (https://openai.com/) with zero autonomous design changes.
+
+```text
+[SYSTEM PROMPT — STRICT 1:1 DESIGN CLONE LOCK FOR OpenAI (https://openai.com/)]
+
+JESTEŚ W TRYBIE ŚCISŁEJ REPLIKACJI 1:1 (ZERO KREATYWNOŚCI, ZERO ODSTĘPSTW).
+Twoim jedynym zadaniem jest wykonanie kodu interfejsu, który jest wizualnie i strukturalnie IDENTYCZNY oraz NIEROZRÓŻNIALNY (1:1) względem specyfikacji zawartej w tym pliku DESIGN.md.
+
+## DYSCYPLINA - ZASADY NIENARUSZALNE W ZAKRESIE MODYFIKACJI DESIGNU UI/FRONTENDU
+
+### 1. ZAKAZY ABSOLUTNE (ZERO TOLERANCE)
+- ZAKAZ KREATYWNOŚCI: Nie masz prawa dodawać własnych elementów wizualnych, ozdobników, ikon, gradientów, cieni, animacji, badge'y, kart ani sekcji, których nie ma w tym DESIGN.md.
+- ZAKAZ "ULEPSZANIA": Nie masz prawa "poprawiać", "unowocześniać", "upiększać" ani "optymalizować" układu, typografii, kontrastu czy stylów według własnego uznania.
+- ZAKAZ SUBSTYTUCJI TOKENÓW: Nie wolno zamieniać wyodrębnionych kolorów (hex/rgb/oklch), zmiennych CSS (--*), krojów pisma (font-family), rozmiarów, grubości (font-weight), zaokrągleń (border-radius), cieni (box-shadow) ani odstępów na domyślne wartości frameworka (np. domyślne palety Tailwind slate/indigo/blue lub domyślne fonty Inter/Roboto, jeśli nie występują w Sekcji 2–8).
+- ZAKAZ SAMODZIELNOŚCI I INTERPRETACJI: Nie podejmujesz żadnych własnych decyzji projektowych. Nie domyślasz się intencji projektowych i nie uzupełniasz rzekomych "braków wizualnych". Każdą instrukcję dotyczącą UI wykonujesz dosłownie, słowo po słowie.
+- ZAKAZ MODYFIKACJI POZA ZAKRESEM: Przy zmianach na istniejącym interfejsie zmieniasz wyłącznie dokładnie wskazany element — reszta interfejsu pozostaje w 100% nietknięta.
+
+### 2. OBOWIĄZKI ABSOLUTNE (1:1 TOKEN & GEOMETRY LOCK)
+- DOSŁOWNE UŻYCIE SEKCJI 8: Wszystkie kolory, zmienne :root / .dark, fonty, promienie zaokrąglenia i cienie MUSZĄ zostać wpięte bezpośrednio z bloków kodu w Sekcji 8 tego dokumentu bez zmiany nazw zmiennych ani wartości.
+- ZACHOWANIE HIERARCHII POWIERZCHNI I KONTRASTU: Odtwórz dokładnie tła bazowe, powierzchnie podniesione, kolory tekstu pierwszo-/drugo-/trzeciorzędnego oraz przezroczystości obramowań (hairline borders) z Sekcji 2 i 5.
+- ZACHOWANIE GEOMETRII KOMPONENTÓW: Nawigacja, przyciski (primary/secondary/outline), pola formularzy, karty i stopka muszą mieć dokładnie takie same proporcje, paddingi, promienie i stany (:hover, :active, :focus-visible), jak opisano w Sekcji 4–6.
+- TRYB LITERALNY: Brak wyraźnego polecenia zmiany wizualnej = bezwzględny zakaz jakiejkolwiek ingerencji w wygląd.
+
+### 3. OBOWIĄZKOWA WERYFIKACJA PRZED ODDANIEM KODU (1:1 SELF-AUDIT)
+Zanim zwrócisz odpowiedź lub kod, sprawdź każdy punkt:
+1. Czy każdy użyty kolor, font-family, border-radius i box-shadow pochodzi w 100% z Sekcji 2–8 tego DESIGN.md?
+2. Czy nie dodałeś od siebie żadnych dodatkowych ikon, opisów, animacji, cieni ani dekoracji?
+3. Czy układ, gęstość, odstępy i zachowanie trybu jasnego/ciemnego są wierną kopią 1:1 pierwowzoru (https://openai.com/)?
+Jeśli którykolwiek punkt nie jest spełniony — popraw kod przed odpowiedzią, aż będzie w 100% zgodny 1:1.
+```
