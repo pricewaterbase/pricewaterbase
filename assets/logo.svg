@@ -1,4 +1,25 @@
-<svg width="120" height="120" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <rect width="120" height="120" rx="28" fill="#0a0a0a"/>
-  <path d="M34 86L86 34M34 34h22l30 52H64L34 34Z" stroke="#f9f8f6" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>
+<svg
+        width={size * 1.288}
+        height="500"
+        viewBox="320 -50 407 316"
+        role="img"
+        aria-label="PWB icon"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <g shape-rendering="crispEdges">
+          <path fill="#b51c04" d="M375 170h100v26H375z" />
+          <path fill="#f39c2b" d="M475 20h100v24H475z" />
+          <path fill="#ea781e" d="M475 44h100v32H475z" />
+          <path fill="#f5b982" d="M575 44h21v32h-21z" />
+          <path fill="#e36009" d="M475 76h100v32H475z" />
+          <path fill="#ee8e18" d="M575 76h21v56h-21z" />
+          <path fill="#f3be22" d="M596 76h50v56h-50z" />
+          <path fill="#cf4b07" d="M475 108h63v24h-63z" />
+          <path fill="#e36009" d="M538 108h37v24h-37z" />
+          <path fill="#b51c04" d="M475 132h63v38h-63z" />
+          <path fill="#cc2906" d="M538 132h37v38h-37z" />
+          <path fill="#dc3d10" d="M575 132h21v38h-21z" />
+          <path fill="#e45225" d="M596 132h50v38h-50z" />
+          <path fill="#eb619f" d="M646 132h26v38h-26z" />
+        </g>
+      </svg>
