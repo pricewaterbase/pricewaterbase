@@ -1,3 +1,10 @@
+---
+title: PWB (PriceWaterBase)
+sdk: docker
+app_port: 3000
+pinned: false
+---
+
 # PWB (PriceWaterBase)
 
 A Docker-free, Supabase-compatible local backend powered by real Postgres (embedded native or PGlite/WASM) and `pg-mem`, wire-compatible with `@supabase/supabase-js`.
