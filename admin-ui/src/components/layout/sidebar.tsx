@@ -237,15 +237,12 @@ function SectionTitle({
   title: string;
   expanded: boolean;
 }) {
+  if (!expanded) return null;
   return (
     <div className="mb-1.5 flex h-5 items-center px-3">
-      {!expanded ? (
-        <div className="h-px w-full bg-[var(--color-hairline)]" />
-      ) : (
-        <span className="whitespace-nowrap font-mono text-[10.5px] font-medium uppercase tracking-wider text-[var(--color-smoke)]">
-          {title}
-        </span>
-      )}
+      <span className="whitespace-nowrap font-mono text-[10.5px] font-medium uppercase tracking-wider text-[var(--color-smoke)]">
+        {title}
+      </span>
     </div>
   );
 }

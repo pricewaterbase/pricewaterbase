@@ -28,7 +28,7 @@ export function Dialog({
         <RadixDialog.Content
           className={clsx(
             'oai-panel fixed left-1/2 top-1/2 z-50 -translate-x-1/2 -translate-y-1/2 border border-[var(--color-hairline)] bg-[var(--color-paper)] overflow-hidden',
-            roundedClassName ?? 'rounded-[6px]',
+            roundedClassName ?? 'rounded-[2rem]',
             'max-h-[90dvh] max-w-[calc(100vw-1rem)] overflow-y-auto focus:outline-none sm:max-w-[92vw]',
             width ?? (wide ? 'w-160' : 'w-110')
           )}

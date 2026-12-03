@@ -7,7 +7,7 @@ export const Menu = Dropdown.Root
 export const MenuTrigger = Dropdown.Trigger
 export const MenuSub = Dropdown.Sub
 
-const CONTENT_CLS = 'oai-panel z-50 min-w-[180px] rounded-[6px] border border-[var(--color-hairline)] bg-[var(--color-paper)] p-1.5'
+const CONTENT_CLS = 'oai-panel z-50 min-w-[180px] rounded-[2rem] border border-[var(--color-hairline)] bg-[var(--color-paper)] p-1.5'
 
 export function MenuContent({
   children,

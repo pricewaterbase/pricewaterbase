@@ -59,7 +59,7 @@ export function Select({
         <RadixSelect.Content
           position="popper"
           sideOffset={4}
-          className="oai-panel z-90 max-h-64 min-w-(--radix-select-trigger-width) overflow-hidden rounded-[6px] border border-[var(--color-hairline)] bg-[var(--color-paper)]"
+          className="oai-panel z-90 max-h-64 min-w-(--radix-select-trigger-width) overflow-hidden rounded-[2rem] border border-[var(--color-hairline)] bg-[var(--color-paper)]"
         >
           <RadixSelect.Viewport className="p-1.5">
             {options.map((o) => (
