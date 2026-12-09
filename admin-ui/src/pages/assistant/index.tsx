@@ -61,6 +61,7 @@ import {
 import { navigate } from '../../lib/router'
 import { loadTabs, newId as newSqlTabId, saveTabs } from '../sql-editor/store'
 import { AssistantMarkdown } from './markdown'
+import { HistorySearchDropdown } from './history-dropdown'
 import { AssistantSider, NewChatBubbleIcon, SidebarPanelIcon } from './sider'
 import {
   deriveChatTitle,
@@ -650,7 +651,7 @@ const MessageInput = forwardRef<MessageInputHandle, MessageInputProps>(function 
               {pickerOpen && (
                 <>
                   <div className="pointer-events-auto fixed inset-0 z-40" onClick={() => setPickerOpen(false)} />
-                  <div className="oai-panel pointer-events-auto absolute bottom-full left-0 z-50 mb-2 w-[320px] max-w-[calc(100vw-2rem)] overflow-hidden">
+                  <div className="oai-panel pointer-events-auto absolute bottom-full left-0 z-50 mb-2 w-[320px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-[1.5rem]">
                     <div className="border-b border-neutral-200 dark:border-neutral-800 px-3 py-2">
                       <input
                         autoFocus
@@ -1574,32 +1575,44 @@ export function AssistantPage({ widget = false }: { widget?: boolean }) {
           )}
         >
           <div className="pointer-events-auto flex min-w-0 items-center gap-2">
-            <Button
-              variant="ghost"
-              size="xs"
-              className={widget ? 'inline-flex' : 'md:hidden'}
-              onClick={() => setMobileHistoryOpen(true)}
-              aria-expanded={mobileHistoryOpen}
-              aria-label="Open chat history"
-            >
-              <SidebarPanelIcon size={18} />
-              <span>History</span>
-            </Button>
+            {widget ? (
+              <HistorySearchDropdown
+                sessions={chats}
+                activeId={activeChatId}
+                onSelectSession={selectChat}
+                onDeleteSession={deleteChat}
+                onNewChat={resetChat}
+              />
+            ) : (
+              <Button
+                variant="ghost"
+                size="xs"
+                className="md:hidden"
+                onClick={() => setMobileHistoryOpen(true)}
+                aria-expanded={mobileHistoryOpen}
+                aria-label="Open chat history"
+              >
+                <SidebarPanelIcon size={18} />
+                <span>History</span>
+              </Button>
+            )}
             <span className="truncate text-[13px] font-medium text-[var(--color-graphite)]">
               {activeChat ? activeChat.title : 'New chat'}
             </span>
           </div>
 
-          <Button
-            variant="ghost"
-            size="iconXs"
+          <button
+            type="button"
             onClick={resetChat}
             title="New chat"
             aria-label="New chat"
-            className={clsx('pointer-events-auto', !widget && siderCollapsed && 'md:hidden')}
+            className={clsx(
+              'pointer-events-auto grid h-9 w-9 shrink-0 place-items-center rounded-full border border-zinc-200/80 bg-white text-zinc-500 shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-colors hover:text-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400/60 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100',
+              !widget && siderCollapsed && 'md:hidden'
+            )}
           >
             <NewChatBubbleIcon size={16} />
-          </Button>
+          </button>
         </div>
 
         <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto">

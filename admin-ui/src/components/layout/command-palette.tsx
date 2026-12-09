@@ -159,7 +159,7 @@ export function CommandPalette() {
                   onMouseEnter={() => setHi(i)}
                   onClick={() => go(item)}
                   className={
-                    'flex w-full items-center gap-2.5 rounded-[8px] px-3 py-2 text-left text-[14px] transition-colors motion-reduce:transition-none ' +
+                    'flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-[14px] transition-colors motion-reduce:transition-none ' +
                     (hi === i
                       ? 'bg-[var(--brand-soft)] font-medium text-[var(--color-obsidian)]'
                       : 'text-[var(--color-graphite)]')

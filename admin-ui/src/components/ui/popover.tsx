@@ -27,7 +27,7 @@ export function Popover({
           <div className="fixed inset-0 z-40" onClick={() => onOpenChange(false)} />
           <div
             className={clsx(
-              'oai-panel absolute top-full z-50 mt-1.5 max-w-[calc(100vw-1rem)] rounded-[2rem]',
+              'oai-panel absolute top-full z-50 mt-1.5 max-w-[calc(100vw-1rem)] rounded-[1.5rem]',
               align === 'start' ? 'left-0' : 'right-0',
               className
             )}

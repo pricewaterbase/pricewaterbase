@@ -59,7 +59,7 @@ export function Select({
         <RadixSelect.Content
           position="popper"
           sideOffset={4}
-          className="oai-panel z-90 max-h-64 min-w-(--radix-select-trigger-width) overflow-hidden rounded-[2rem] border border-[var(--color-hairline)] bg-[var(--color-paper)]"
+          className="oai-panel z-90 max-h-64 min-w-(--radix-select-trigger-width) overflow-hidden rounded-[1.5rem] border border-[var(--color-hairline)] bg-[var(--color-paper)]"
         >
           <RadixSelect.Viewport className="p-1.5">
             {options.map((o) => (
@@ -68,7 +68,7 @@ export function Select({
                 value={toRadix(o.value)}
                 disabled={o.disabled}
                 className={clsx(
-                  'flex cursor-pointer select-none items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-[13px] text-[var(--color-obsidian)] outline-none',
+                  'flex cursor-pointer select-none items-center gap-2 rounded-xl px-2.5 py-1.5 text-[13px] text-[var(--color-obsidian)] outline-none',
                   'data-highlighted:bg-[var(--color-whisper)] data-disabled:pointer-events-none data-disabled:opacity-40',
                   mono && 'font-mono'
                 )}

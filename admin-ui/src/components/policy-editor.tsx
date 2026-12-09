@@ -436,7 +436,7 @@ export function PolicyEditorSheet({
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search templates…"
-                  className="h-8 w-full rounded-md border border-input bg-field pl-8 pr-2 text-xs text-foreground placeholder:text-muted-foreground/60 focus:border-muted-foreground focus:outline-none"
+                  className="h-8 w-full rounded-full border border-input bg-field pl-8 pr-3 text-xs text-foreground placeholder:text-muted-foreground/60 focus:border-muted-foreground focus:outline-none"
                 />
               </div>
             </div>

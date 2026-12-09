@@ -6,6 +6,14 @@ export { CopyButton, useCopy } from './copy-button'
 export { ConfirmDialog, Dialog } from './dialog'
 export { Menu, MenuContent, MenuItem, MenuLabel, MenuSeparator, MenuSub, MenuSubContent, MenuSubTrigger, MenuTrigger } from './dropdown-menu'
 export { Empty } from './empty'
+export {
+  Announcement,
+  AnnouncementTag,
+  AnnouncementTitle,
+  type AnnouncementProps,
+  type AnnouncementTagProps,
+  type AnnouncementTitleProps,
+} from './announcement'
 export { Input } from './input'
 export { Kbd } from './kbd'
 export { KeyField } from './key-field'

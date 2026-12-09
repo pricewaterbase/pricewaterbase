@@ -363,8 +363,8 @@ function AddSecretForm({ existing, onSaved }: { existing: Set<string>; onSaved: 
                 value={r.value}
                 onChange={(e) => setRow(i, { value: e.target.value })}
                 placeholder="Supports multi-line values such as PEM keys, JSON, or tokens."
-                rows={2}
-                className="mt-1 font-mono text-xs"
+                rows={1}
+                className="mt-1 h-9 min-h-[36px] resize-none rounded-full px-4 py-2 font-mono text-xs"
               />
             </div>
             {rows.length > 1 && (

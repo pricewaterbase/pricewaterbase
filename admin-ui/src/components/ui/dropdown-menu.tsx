@@ -7,7 +7,7 @@ export const Menu = Dropdown.Root
 export const MenuTrigger = Dropdown.Trigger
 export const MenuSub = Dropdown.Sub
 
-const CONTENT_CLS = 'oai-panel z-50 min-w-[180px] rounded-[2rem] border border-[var(--color-hairline)] bg-[var(--color-paper)] p-1.5'
+const CONTENT_CLS = 'oai-panel z-50 min-w-[180px] rounded-[1.5rem] border border-[var(--color-hairline)] bg-[var(--color-paper)] p-1.5'
 
 export function MenuContent({
   children,
@@ -52,7 +52,7 @@ export function MenuItem({
       disabled={disabled}
       onSelect={onSelect}
       className={clsx(
-        'flex cursor-pointer select-none items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-[13px] outline-none',
+        'flex cursor-pointer select-none items-center gap-2 rounded-xl px-2.5 py-1.5 text-[13px] outline-none',
         danger
           ? 'text-[#b51c04] dark:text-[#f87171] data-[highlighted]:bg-[#b51c04]/8 dark:data-[highlighted]:bg-[#f87171]/12'
           : 'text-[var(--color-obsidian)] data-[highlighted]:bg-[var(--color-whisper)]',
@@ -67,7 +67,7 @@ export function MenuItem({
 
 export function MenuSubTrigger({ children }: { children: ReactNode }) {
   return (
-    <Dropdown.SubTrigger className="flex cursor-pointer select-none items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-[13px] text-[var(--color-obsidian)] outline-none data-[highlighted]:bg-[var(--color-whisper)] data-[state=open]:bg-[var(--color-whisper)]">
+    <Dropdown.SubTrigger className="flex cursor-pointer select-none items-center gap-2 rounded-xl px-2.5 py-1.5 text-[13px] text-[var(--color-obsidian)] outline-none data-[highlighted]:bg-[var(--color-whisper)] data-[state=open]:bg-[var(--color-whisper)]">
       {children}
       <ChevronRight size={13} strokeWidth={1.75} className="ml-auto text-[var(--color-graphite)]" />
     </Dropdown.SubTrigger>

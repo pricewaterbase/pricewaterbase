@@ -6,7 +6,6 @@ import { AssistantWidget } from './components/assistant-widget'
 import { CommandPalette, Header, Login, Sidebar } from './components/layout'
 import { Spinner, Toaster } from './components/ui'
 import { navigate, useRoute } from './lib/router'
-import { AssistantPage } from './pages/assistant'
 import { Authentication } from './pages/authentication'
 import { Automations } from './pages/automations'
 import { DatabaseSection } from './pages/database'
@@ -125,14 +124,9 @@ export function App() {
           <AssistantWidget
             open={assistantOpen}
             onClose={() => setAssistantOpen(false)}
-            onExpand={() => {
-              setAssistantOpen(false)
-              navigate('assistant')
-            }}
           />
           <main className="@container relative z-1 min-w-0 flex-1 overflow-hidden bg-[var(--color-background)] outline-none">
             {tab === 'home' && <HomePage />}
-            {tab === 'assistant' && <AssistantPage />}
             {tab === 'table' && <TableEditor />}
             {tab === 'sql' && <SqlEditor />}
             {tab === 'database' && <DatabaseSection />}

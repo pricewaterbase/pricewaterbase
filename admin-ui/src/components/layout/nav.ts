@@ -13,11 +13,9 @@ import {
   Zap,
 } from 'lucide-react'
 import type { ComponentType } from 'react'
-import { AssistantKnotIcon } from '../../pages/assistant/sider'
 
 export type Tab =
   | 'home'
-  | 'assistant'
   | 'table'
   | 'sql'
   | 'database'
@@ -49,7 +47,6 @@ export const NAV_SECTIONS: NavSection[] = [
     title: null,
     items: [
       { id: 'home', label: 'Project overview', icon: Home },
-      { id: 'assistant', label: 'Assistant', icon: AssistantKnotIcon },
     ],
   },
   {

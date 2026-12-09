@@ -118,69 +118,39 @@ export function Login({ onOk }: { onOk: () => void }) {
       <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
         <svg
           xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 1600 900"
+          viewBox="0 0 1920 1080"
           preserveAspectRatio="xMidYMid slice"
           className="h-full w-full"
         >
           <defs>
-            <clipPath id="login-bg-clip-left-half">
-              <rect x="0" y="0" width="796" height="900" />
-            </clipPath>
-            <clipPath id="login-bg-clip-right-half">
-              <rect x="796" y="0" width="804" height="900" />
-            </clipPath>
-            <clipPath id="login-bg-clip-orange">
-              <rect x="-200" y="0" width="546" height="900" />
-            </clipPath>
-            <clipPath id="login-bg-clip-pink">
-              <rect x="346" y="0" width="600" height="900" />
-            </clipPath>
+            {/* Główny brzoskwiniowy gradient z prawego górnego rogu */}
+            <radialGradient id="peach-top-right" gradientUnits="userSpaceOnUse" cx="1850" cy="50" r="1450">
+              <stop offset="0%" stopColor="#FFA37D" stopOpacity="1" />
+              <stop offset="35%" stopColor="#FFC0A6" stopOpacity="0.85" />
+              <stop offset="65%" stopColor="#FFE4D9" stopOpacity="0.4" />
+              <stop offset="92%" stopColor="#FFFFFF" stopOpacity="0" />
+            </radialGradient>
 
-            <g id="login-bg-pattern">
-              <g fill="#FDB813">
-                <polygon points="470,-170 544,-170 219,155 145,155" />
-                <polygon points="470,-26 544,-26 219,299 145,299" />
-                <polygon points="470,118 544,118 219,443 145,443" />
-                <polygon points="470,262 544,262 219,587 145,587" />
-                <polygon points="470,406 544,406 219,731 145,731" />
-                <polygon points="470,550 544,550 219,875 145,875" />
-                <polygon points="470,694 544,694 219,1019 145,1019" />
-                <polygon points="470,838 544,838 219,1163 145,1163" />
-              </g>
+            {/* Delikatny różowy akcent w lewym górnym rogu */}
+            <radialGradient id="pink-top-left" gradientUnits="userSpaceOnUse" cx="100" cy="80" r="950">
+              <stop offset="0%" stopColor="#FBDCE5" stopOpacity="0.85" />
+              <stop offset="45%" stopColor="#FDEBF0" stopOpacity="0.45" />
+              <stop offset="85%" stopColor="#FFFFFF" stopOpacity="0" />
+            </radialGradient>
 
-              <g fill="#EA8C24" clipPath="url(#login-bg-clip-orange)">
-                <polygon points="85,0 157,0 -743,900 -815,900" />
-                <polygon points="229,0 301,0 -599,900 -671,900" />
-                <polygon points="373,0 445,0 -455,900 -527,900" />
-                <polygon points="517,0 589,0 -311,900 -383,900" />
-                <polygon points="661,0 733,0 -167,900 -239,900" />
-                <polygon points="805,0 877,0 -23,900 -95,900" />
-                <polygon points="949,0 1021,0 121,900 49,900" />
-                <polygon points="1093,0 1165,0 265,900 193,900" />
-                <polygon points="1237,0 1309,0 409,900 337,900" />
-              </g>
-
-              <g fill="#DC526C" clipPath="url(#login-bg-clip-pink)">
-                <polygon points="373,0 445,0 -455,900 -527,900" />
-                <polygon points="517,0 589,0 -311,900 -383,900" />
-                <polygon points="661,0 733,0 -167,900 -239,900" />
-                <polygon points="805,0 877,0 -23,900 -95,900" />
-                <polygon points="949,0 1021,0 121,900 49,900" />
-                <polygon points="1093,0 1165,0 265,900 193,900" />
-                <polygon points="1237,0 1309,0 409,900 337,900" />
-              </g>
-            </g>
+            {/* Subtelne ocieplenie prawej krawędzi w stronę dołu */}
+            <radialGradient id="peach-bottom-right" gradientUnits="userSpaceOnUse" cx="1920" cy="750" r="850">
+              <stop offset="0%" stopColor="#FFD6C4" stopOpacity="0.55" />
+              <stop offset="50%" stopColor="#FFECE4" stopOpacity="0.2" />
+              <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+            </radialGradient>
           </defs>
 
-          <rect width="1600" height="900" fill="#FFFFFF" />
-
-          <g clipPath="url(#login-bg-clip-left-half)">
-            <use href="#login-bg-pattern" />
-          </g>
-
-          <g clipPath="url(#login-bg-clip-right-half)">
-            <use href="#login-bg-pattern" transform="translate(896, 0)" />
-          </g>
+          {/* Tło */}
+          <rect width="1920" height="1080" fill="#FFFFFF" />
+          <rect width="1920" height="1080" fill="url(#pink-top-left)" />
+          <rect width="1920" height="1080" fill="url(#peach-bottom-right)" />
+          <rect width="1920" height="1080" fill="url(#peach-top-right)" />
         </svg>
       </div>
 
@@ -196,7 +166,6 @@ export function Login({ onOk }: { onOk: () => void }) {
 
       <main className="relative z-10 mx-auto my-12 w-full max-w-[440px] px-6">
         <div className="oai-card rounded-[2rem] border border-[var(--color-hairline)] bg-[var(--color-paper)] shadow-[var(--shadow-sm)]">
-          <div className="pwb-ribbon" aria-hidden="true" />
           <div className="p-6 sm:p-8">
             <div className="mb-6 text-center">
               <h1 className="text-[clamp(26px,2.5vw,32px)] leading-[1.12] font-medium tracking-[-0.02em] text-[var(--color-obsidian)]">

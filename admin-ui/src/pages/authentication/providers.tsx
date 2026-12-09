@@ -237,7 +237,7 @@ export function ProvidersSection() {
               href={`${apiUrl()}/inbox`}
               target="_blank"
               rel="noreferrer"
-              className="flex shrink-0 items-center gap-1.5 rounded-md border border-input px-2.5 py-1.5 text-xs text-foreground/80 transition-colors hover:border-muted-foreground hover:text-foreground"
+              className="flex shrink-0 items-center gap-1.5 rounded-full border border-input px-3 py-1.5 text-xs text-foreground/80 transition-colors hover:border-muted-foreground hover:text-foreground"
             >
               Open inbox <ExternalLink size={11} />
             </a>

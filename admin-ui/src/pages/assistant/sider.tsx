@@ -125,10 +125,10 @@ function SessionItem({
   return (
     <div
       className={clsx(
-        'group flex items-center gap-1 rounded-[10px] px-2.5 py-1.5 text-[13.5px] transition-colors',
+        'group relative flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-[13px] transition-colors',
         active
-          ? 'bg-[var(--color-ash)] font-medium text-[var(--color-obsidian)]'
-          : 'text-[var(--color-graphite)] hover:bg-[var(--color-whisper)] hover:text-[var(--color-obsidian)]'
+          ? 'bg-zinc-100 font-medium text-zinc-900 dark:bg-zinc-800 dark:text-zinc-100'
+          : 'text-zinc-600 hover:bg-zinc-100/80 hover:text-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800/70 dark:hover:text-zinc-100'
       )}
     >
       <button
@@ -241,53 +241,64 @@ export function AssistantSider({
     />
   )
 
-  if (mobile) {
+  if (mobile || expanded) {
     return (
-      <div className="relative flex h-full flex-col bg-[var(--color-paper)] text-[var(--color-obsidian)]">
-        <div className="flex h-12 shrink-0 items-center justify-between border-b border-[var(--color-hairline)] px-4">
-          <div className="text-[14px] font-medium text-[var(--color-obsidian)]">Assistant</div>
+      <div className="relative flex h-full flex-col bg-white p-2 text-zinc-800 dark:bg-zinc-900 dark:text-zinc-100">
+        <div className="flex h-11 shrink-0 items-center justify-between px-2.5">
+          <div className="text-[13px] font-semibold tracking-tight text-zinc-800 dark:text-zinc-100">Assistant</div>
           <button
             type="button"
             aria-label="Close history panel"
-            onClick={onCloseMobile}
-            className="flex size-8 items-center justify-center rounded-lg text-[var(--color-graphite)] transition-colors hover:bg-[var(--color-whisper)] hover:text-[var(--color-obsidian)]"
+            onClick={mobile ? onCloseMobile : onToggleCollapse}
+            className="grid h-7 w-7 place-items-center rounded-full bg-zinc-100 text-zinc-500 transition-colors hover:bg-zinc-200 hover:text-zinc-800 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-700 dark:hover:text-zinc-100"
           >
-            <ReferenceIcon name="panel" size={20} />
+            <ReferenceIcon name="panel" size={16} />
           </button>
         </div>
 
-        <div className="shrink-0 p-3 space-y-1.5">
+        <div className="shrink-0 space-y-1.5 px-1 py-1.5">
           <button
             type="button"
-            className="flex w-full items-center gap-2.5 rounded-xl border border-[var(--color-hairline)] bg-[var(--color-ash)]/60 px-3 py-2 text-[13.5px] font-medium text-[var(--color-obsidian)] transition-colors hover:bg-[var(--color-whisper)]"
+            className="flex h-10 w-full items-center justify-center gap-2 rounded-full border border-zinc-200 bg-white px-3.5 text-[13px] font-medium text-zinc-800 shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-all hover:border-zinc-300 hover:bg-zinc-50 active:scale-[0.98] dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:border-zinc-600 dark:hover:bg-zinc-800"
+            onPointerEnter={(event) => {
+              if (event.pointerType !== 'touch') {
+                const node = event.currentTarget
+                node.style.setProperty(
+                  '--scale',
+                  String(Math.max(0.95, 1 - 4 / Math.max(node.clientWidth, 1))),
+                )
+              }
+            }}
             onClick={() => {
               onNewChat()
               onCloseMobile?.()
             }}
           >
-            <ReferenceIcon name="new" size={17} />
+            <ReferenceIcon name="new" size={15} />
             <span>New chat</span>
           </button>
           <button
             type="button"
-            className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-[13.5px] text-[var(--color-graphite)] transition-colors hover:bg-[var(--color-whisper)] hover:text-[var(--color-obsidian)]"
+            className="flex h-9 w-full items-center gap-2.5 rounded-full border border-zinc-200/80 bg-zinc-50/70 px-3 text-[13px] text-zinc-500 transition-colors hover:border-zinc-300 hover:bg-white hover:text-zinc-800 dark:border-zinc-800 dark:bg-zinc-800/60 dark:text-zinc-400 dark:hover:border-zinc-700 dark:hover:text-zinc-100"
             onClick={() => setSearchOpen(true)}
           >
-            <ReferenceIcon name="search" size={17} />
+            <ReferenceIcon name="search" size={15} />
             <span>Search chats</span>
           </button>
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-3">
+        <div className="mx-2 my-1.5 h-px bg-zinc-100 dark:bg-zinc-800" />
+
+        <div className="min-h-0 flex-1 overflow-y-auto px-1 pb-2">
           {groups.length === 0 ? (
-            <p className="px-2 py-6 text-center text-[12.5px] text-[var(--color-smoke)]">
+            <p className="px-2.5 py-6 text-center text-[12px] text-zinc-400 dark:text-zinc-500">
               No saved chats
             </p>
           ) : (
-            <div className="space-y-4">
+            <div className="space-y-3">
               {groups.map((group) => (
                 <div key={group.key}>
-                  <div className="px-2.5 pb-1 text-[11.5px] font-medium text-[var(--color-smoke)]">
+                  <div className="px-2.5 pt-1.5 pb-1 text-[10px] font-medium uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
                     {group.label}
                   </div>
                   <div className="space-y-0.5">

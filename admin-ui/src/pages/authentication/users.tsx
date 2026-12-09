@@ -88,7 +88,7 @@ export function UsersSection() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by email or UID…"
-              className="h-8 w-full rounded-md border border-input bg-field pl-8 pr-2 text-[13px] text-foreground placeholder:text-muted-foreground/60 focus:border-brand focus:outline-none"
+              className="h-8 w-full rounded-full border border-input bg-field pl-8 pr-3 text-[13px] text-foreground placeholder:text-muted-foreground/60 focus:border-brand focus:outline-none"
             />
           </div>
           <Select

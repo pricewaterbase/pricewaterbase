@@ -108,7 +108,7 @@ export function HomePage() {
             {/* Panel 1: Runtime Overview Banner */}
             <div className="rounded-[18px] bg-[var(--color-ash)] p-5 sm:p-6">
               <h2 className="text-[15px] font-semibold text-[var(--color-obsidian)]">
-                PWB In-Process Postgres Runtime
+                Supabase-compatible PWB In-Process Postgres Runtime
               </h2>
               <p className="mt-1 text-[14px] leading-[1.5] text-[var(--color-graphite)]">
                 Postgres, PostgREST, GoTrue Auth, Object Storage, Edge Functions, and Realtime in one self-contained runtime.

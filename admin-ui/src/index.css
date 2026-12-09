@@ -240,7 +240,7 @@
   background: var(--color-paper);
   color: var(--color-obsidian);
   border: 1px solid var(--color-hairline);
-  border-radius: 2rem;
+  border-radius: 1.5rem;
   box-shadow: none;
   overflow: hidden;
 }
@@ -254,8 +254,15 @@ div.border.bg-card.p-3\.5,
 div.border.bg-card.p-4,
 div.border.bg-card.p-5,
 div.border.bg-card.p-6 {
-  border-radius: 2rem !important;
+  border-radius: 1.5rem !important;
   overflow: hidden;
+}
+
+/* All rectangular cards, banners, notices, placeholders -> 1.5rem */
+div.border:not(.rounded-full):not(.rounded-xl):not(.rounded-2xl):not([class*="size-"]):not(.h-4):not(.h-5):not(.h-6):not(.h-7):not(.h-8):not(.h-9):not(.h-10),
+section.border:not(.rounded-full),
+pre.border:not(.rounded-full) {
+  border-radius: 1.5rem !important;
 }
 
 /* Floating panels (dialogs, menus) — 6px radius, hairline border */
@@ -263,7 +270,7 @@ div.border.bg-card.p-6 {
   background: var(--oai-panel-bg);
   color: var(--color-obsidian);
   border: 1px solid var(--oai-panel-border);
-  border-radius: 6px;
+  border-radius: 1.5rem;
   box-shadow: var(--oai-shadow-panel);
 }
 
@@ -271,7 +278,7 @@ div.border.bg-card.p-6 {
   background: var(--oai-panel-bg);
   color: var(--color-obsidian);
   border: 1px solid var(--oai-panel-border);
-  border-radius: 6px;
+  border-radius: 1.5rem;
   box-shadow: var(--oai-shadow-panel-lg);
 }
 
@@ -487,4 +494,3 @@ div.border.bg-card.p-6 {
     );
   }
 }
-

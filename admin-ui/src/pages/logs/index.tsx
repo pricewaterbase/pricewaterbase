@@ -297,7 +297,7 @@ export function LogsPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search events…"
-              className="h-7 w-full rounded-md border border-input bg-field pl-8 pr-2 text-xs text-foreground placeholder:text-muted-foreground/60 focus:border-brand focus:outline-none"
+              className="h-7 w-full rounded-full border border-input bg-field pl-8 pr-3 text-xs text-foreground placeholder:text-muted-foreground/60 focus:border-brand focus:outline-none"
             />
           </div>
           <span className="text-[11px] tabular-nums text-muted-foreground/70">

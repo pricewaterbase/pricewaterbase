@@ -198,7 +198,7 @@ function InspectorSection() {
               })
             }
             className={
-              'rounded-md border px-2 py-1 text-[11px] font-medium transition-colors ' +
+              'rounded-full border px-3 py-1 text-[11px] font-medium transition-colors ' +
               (filters.size === 0 || filters.has(k)
                 ? 'border-input text-foreground/80'
                 : 'border-transparent text-muted-foreground/50 hover:text-muted-foreground')
@@ -340,7 +340,7 @@ function PoliciesSection() {
           </div>
         ))}
         {policies.length === 0 && (
-          <p className="rounded-md border border-dashed border-border px-4 py-6 text-center text-xs text-muted-foreground/60">
+          <p className="rounded-[1.5rem] border border-dashed border-border px-4 py-6 text-center text-xs text-muted-foreground/60">
             No channel policies yet — every channel is public. Create one to start requiring authorization.
           </p>
         )}
@@ -387,7 +387,7 @@ function SettingsSection() {
       <SettingsSectionRow title="Connection" description="How clients reach the Realtime engine.">
         <SettingsRow label="WebSocket endpoint" description="supabase-js connects here automatically from the project URL." wide>
           <div className="flex items-center gap-1.5">
-            <code className="min-w-0 flex-1 truncate rounded-md border border-border bg-code px-2.5 py-1.5 font-mono text-[12px] text-foreground/90" title={ws}>
+            <code className="min-w-0 flex-1 truncate rounded-full border border-border bg-code px-3.5 py-1.5 font-mono text-[12px] text-foreground/90" title={ws}>
               {ws}
             </code>
             <CopyButton value={ws} label="WebSocket URL" />
